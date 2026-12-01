@@ -48,6 +48,7 @@ import com.droiddeck.launcher.agent.AgentSetup.Step
 import com.droiddeck.launcher.core.WirelessAdbPairingService
 import com.droiddeck.launcher.session.QuestExperimental
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun AgentSetupView(modifier: Modifier, firstControl: Modifier = Modifier, onDone: () -> Unit = {}) {
     val context = LocalContext.current
@@ -76,7 +77,7 @@ internal fun AgentSetupView(modifier: Modifier, firstControl: Modifier = Modifie
             Note(stringResource(R.string.agent_setup_runtime))
             return@Column
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             for (harness in AgentHarness.all) {
                 val chosen = harness == AgentHost.harness
                 if (chosen) PrimaryButton(harness.name, compact = true, modifier = firstControl) {} else SecondaryButton(harness.name, enabled = !AgentSetup.busy, compact = true) { AgentHost.choose(context, harness) }
@@ -252,6 +253,7 @@ internal fun agentStorageTitle(item: AgentStorage.Item) = when (item) {
     AgentStorage.Item.CLAUDE_CODE -> R.string.agent_storage_claude
     AgentStorage.Item.CODEX -> R.string.agent_storage_codex
     AgentStorage.Item.OPENCODE -> R.string.agent_storage_opencode
+    AgentStorage.Item.ANTIGRAVITY -> R.string.agent_storage_antigravity
     AgentStorage.Item.BUILD_TOOLS -> R.string.agent_step_build
     AgentStorage.Item.SOURCE -> R.string.agent_storage_source
     AgentStorage.Item.CACHES -> R.string.agent_storage_caches
