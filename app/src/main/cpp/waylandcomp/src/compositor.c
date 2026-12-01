@@ -345,7 +345,7 @@ static void tell_overlay_planes(void) {
 }
 static int g_zero_copy_fx_skip_said;
 
-volatile int g_ubwc = 1;
+volatile int g_ubwc = 0;
 
 volatile int g_no_render_node;
 
