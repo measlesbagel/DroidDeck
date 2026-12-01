@@ -121,7 +121,7 @@ static int on_fence_readable(int fd, uint32_t mask, void *data) {
     ab->fence_src = NULL;
     close(ab->fence_fd);
     ab->fence_fd = -1;
-    send_deferred_release(ab);
+    if (!ab->on_layer) send_deferred_release(ab);
     maybe_free(ab);
     return 0;
 }
@@ -129,7 +129,11 @@ static int on_fence_readable(int fd, uint32_t mask, void *data) {
 static void handle_released(uint64_t id, int fd) {
     struct ahb_buf *ab = find_buf(id);
     if (!ab) { if (fd >= 0) close(fd); return; }
-    ab->on_layer = 0;
+    if (ab->on_layer > 0) ab->on_layer--;
+    if (ab->on_layer > 0) {
+        if (fd >= 0) close(fd);
+        return;
+    }
     if (fd >= 0) {
         struct droiddeck_dma_buf_sync_file imp = {.flags = DROIDDECK_DMA_BUF_SYNC_READ, .fd = fd};
         int dmabuf_fd = droiddeck_dmabuf_fd(ab->b);
@@ -145,6 +149,8 @@ static void handle_released(uint64_t id, int fd) {
             if (poll(&p, 1, 0) > 0) {
                 close(fd);
             } else {
+                if (ab->fence_src) { wl_event_source_remove(ab->fence_src); ab->fence_src = NULL; }
+                if (ab->fence_fd >= 0) { close(ab->fence_fd); ab->fence_fd = -1; }
                 ab->fence_fd = fd;
                 ab->fence_src = wl_event_loop_add_fd(g_loop, fd, WL_EVENT_READABLE, on_fence_readable, ab);
                 if (!ab->fence_src) { close(fd); ab->fence_fd = -1; }
@@ -211,8 +217,12 @@ int ahb_swapchain_present(struct dmabuf_buffer *b, struct surface *s, int scene_
                                  s ? droiddeck_surface_color(s) : NULL, ab->format);
     if (r < 0) return -1;
     if (r == 1) return 0;
-    if (!ab->on_layer) {
-        ab->on_layer = 1;
+    ab->release_pending = 0;
+    ab->surface = NULL;
+    if (r != SC_LAYER_ALREADY_SHOWN) {
+        if (ab->fence_src) { wl_event_source_remove(ab->fence_src); ab->fence_src = NULL; }
+        if (ab->fence_fd >= 0) { close(ab->fence_fd); ab->fence_fd = -1; }
+        ab->on_layer++;
         g_stat_zero_copy++;
         g_last_zero_copy_ns = now_ns();
     }
@@ -234,11 +244,18 @@ int ahb_swapchain_last_frame_age_ms(void) {
 
 int ahb_swapchain_defer_release(struct dmabuf_buffer *b, struct wl_resource *buffer, struct surface *s, int paced) {
     struct ahb_buf *ab = b ? *droiddeck_dmabuf_ahb_slot(b) : NULL;
-    if (!ab || !ab->on_layer || !buffer || ab->resource != buffer) return 0;
+    if (!ab || (!ab->on_layer && !ab->fence_src) || !buffer || ab->resource != buffer) return 0;
     ab->release_pending = 1;
     ab->deferred_ns = now_ns();
     ab->surface = paced ? s : NULL;
     return 1;
+}
+
+void ahb_swapchain_cancel_release(struct dmabuf_buffer *b) {
+    struct ahb_buf *ab = b ? *droiddeck_dmabuf_ahb_slot(b) : NULL;
+    if (!ab) return;
+    ab->release_pending = 0;
+    ab->surface = NULL;
 }
 
 void ahb_swapchain_surface_gone(struct surface *s) {

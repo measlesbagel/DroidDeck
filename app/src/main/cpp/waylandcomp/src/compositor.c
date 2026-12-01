@@ -1056,6 +1056,7 @@ static void take_dmabuf(struct surface *s, struct dmabuf_buffer *b, struct wl_re
         pace_note_buffer(buffer);
         drop_dmabuf(s, 1);
         pending_releases_cancel(buffer);
+        ahb_swapchain_cancel_release(b);
         s->dmabuf = buffer;
         s->dmabuf_buf = b;
         b->refs++;
@@ -1166,7 +1167,7 @@ void **droiddeck_dmabuf_ahb_slot(struct dmabuf_buffer *b) { return &b->ahb_state
 void droiddeck_dmabuf_ref(struct dmabuf_buffer *b) { b->refs++; }
 void droiddeck_dmabuf_unref(struct dmabuf_buffer *b) { dmabuf_buffer_unref(b); }
 void droiddeck_release_buffer(struct surface *s, struct wl_resource *buffer, int paced, int64_t since_ns) {
-    if (buffer_release_blocked(buffer)) return;
+    if (buffer_release_blocked(buffer) || buffer_shown_elsewhere(buffer, NULL)) return;
     if (paced && s) release_buffer(s, buffer, since_ns, NULL);
     else { send_buffer_release(buffer); perf_note_release(since_ns); }
 }
