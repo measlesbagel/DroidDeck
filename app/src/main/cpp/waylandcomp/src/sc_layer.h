@@ -31,6 +31,7 @@ int sc_layer_present_generated(const struct vkp_draw *draws, int n_draws, const 
 int sc_layer_present_hdr_scene(const struct vkp_draw *draws, int n, const struct vkp_hdr_frame *hf,
                                int scene_w, int scene_h, const struct droiddeck_color *color);
 
+#define SC_LAYER_ALREADY_SHOWN 2
 int sc_layer_present_ahb(AHardwareBuffer *ahb, int w, int h, int acquire_fd, void *token,
                          int scene_w, int scene_h, const struct vkp_draw *draw, const struct droiddeck_color *color, uint32_t ahb_format);
 

@@ -129,7 +129,11 @@ static int on_fence_readable(int fd, uint32_t mask, void *data) {
 static void handle_released(uint64_t id, int fd) {
     struct ahb_buf *ab = find_buf(id);
     if (!ab) { if (fd >= 0) close(fd); return; }
-    ab->on_layer = 0;
+    if (ab->on_layer > 0) ab->on_layer--;
+    if (ab->on_layer > 0) {
+        if (fd >= 0) close(fd);
+        return;
+    }
     if (fd >= 0) {
         struct droiddeck_dma_buf_sync_file imp = {.flags = DROIDDECK_DMA_BUF_SYNC_READ, .fd = fd};
         int dmabuf_fd = droiddeck_dmabuf_fd(ab->b);
@@ -211,8 +215,10 @@ int ahb_swapchain_present(struct dmabuf_buffer *b, struct surface *s, int scene_
                                  s ? droiddeck_surface_color(s) : NULL, ab->format);
     if (r < 0) return -1;
     if (r == 1) return 0;
-    if (!ab->on_layer) {
-        ab->on_layer = 1;
+    if (r != SC_LAYER_ALREADY_SHOWN) {
+        ab->on_layer++;
+        ab->release_pending = 0;
+        ab->surface = NULL;
         g_stat_zero_copy++;
         g_last_zero_copy_ns = now_ns();
     }

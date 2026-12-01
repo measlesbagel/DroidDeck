@@ -957,10 +957,11 @@ int sc_layer_present_ahb(AHardwareBuffer *ahb, int w, int h, int acquire_fd, voi
             api.txApply(tx); api.txDelete(tx);
         }
         vkp_signal_first_frame();
-        return 0;
+        return SC_LAYER_ALREADY_SHOWN;
     }
     ASurfaceTransaction *tx = api.txCreate();
     if (!tx) goto unavailable;
+    const int already_shown = l->cur_token == token;
     const int was_shown = l->shown;
     const int32_t ds_applied = l->ds_applied;
     const uint32_t md_applied = l->md_applied;
@@ -973,7 +974,7 @@ int sc_layer_present_ahb(AHardwareBuffer *ahb, int w, int h, int acquire_fd, voi
     if (!l->shown) api.setVisibility(tx, l->sc, ASC_VISIBILITY_SHOW);
     if (old) retire_ops(tx, old);
     if (add_complete_on(tx, l, old ? old : l->sc, l->cur_slot,
-                        l->cur_token == token ? NULL : l->cur_token, old ? 1 : 0) != 0) {
+                        already_shown ? NULL : l->cur_token, old ? 1 : 0) != 0) {
         api.txDelete(tx);
         rollback_swap_sc(l, old, was_shown, ds_applied, md_applied, hr_applied);
         droiddeck_log("layer", "zero-copy: frame transition skipped because its release callback could not be allocated");
@@ -991,7 +992,7 @@ int sc_layer_present_ahb(AHardwareBuffer *ahb, int w, int h, int acquire_fd, voi
     if (!l->first_logged) l->first_logged = 1;
     vkp_signal_first_frame();
     if (color && color->dataspace) droiddeck_color_frame_shown(color, DROIDDECK_HDR_ZERO_COPY, ahb_format);
-    return 0;
+    return already_shown ? SC_LAYER_ALREADY_SHOWN : 0;
 unavailable:
     if (acquire_fd >= 0) close(acquire_fd);
     return -1;
