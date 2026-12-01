@@ -1179,14 +1179,14 @@ object Antigravity : AgentHarness {
         AgentHarness.Permission(AgentHarness.FULL, R.string.agent_permission_full, R.string.agent_permission_full_hint),
     )
 
-    private class Listed(val modified: Long, val models: List<AgentHarness.Model>)
+    private class Listed(val path: String, val modified: Long, val models: List<AgentHarness.Model>)
     @Volatile private var listed: Listed? = null
 
     override fun models(rootfs: File): List<AgentHarness.Model> {
         val file = File(rootfs, MODELS)
         val modified = file.lastModified().takeIf { it > 0 } ?: return emptyList()
-        listed?.takeIf { it.modified == modified }?.let { return it.models }
-        return runCatching { parseModels(file.readText()) }.getOrNull()?.also { listed = Listed(modified, it) }.orEmpty()
+        listed?.takeIf { it.path == file.path && it.modified == modified }?.let { return it.models }
+        return runCatching { parseModels(file.readText()) }.getOrNull()?.also { listed = Listed(file.path, modified, it) }.orEmpty()
     }
 
     @VisibleForTesting
