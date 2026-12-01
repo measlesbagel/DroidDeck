@@ -139,6 +139,8 @@ static volatile int64_t g_last_zero_copy_ns;
 static struct surface *g_announced;
 static struct wl_event_source g_source;
 static int releases[3];
+static int import_ok = 1;
+static int source_removes;
 void wl_list_init(struct wl_list *l) { l->prev = l; l->next = l; }
 void wl_list_insert(struct wl_list *l, struct wl_list *e) {
     e->next = l->next; e->prev = l; l->next->prev = e; l->next = e;
@@ -148,7 +150,9 @@ static int fake_ioctl(int fd, unsigned long req, void *arg) {
     (void)fd;
     if (req == DROIDDECK_DMA_BUF_IOCTL_EXPORT_SYNC_FILE) { f->fd = open("/dev/null", O_RDONLY | O_CLOEXEC); return 0; }
     assert(req == DROIDDECK_DMA_BUF_IOCTL_IMPORT_SYNC_FILE);
-    return 0;
+    if (import_ok) return 0;
+    errno = ENOTTY;
+    return -1;
 }
 #define ioctl fake_ioctl
 static int droiddeck_dmabuf_fd(struct dmabuf_buffer *b) { return b->fd; }
@@ -164,7 +168,11 @@ static struct wl_event_source *wl_event_loop_add_fd(struct wl_event_loop *l, int
                                                     int (*cb)(int, uint32_t, void *), void *d) {
     (void)l; (void)fd; (void)m; (void)cb; (void)d; return &g_source;
 }
-static int on_fence_readable(int fd, uint32_t mask, void *data) { (void)fd; (void)mask; (void)data; return 0; }
+static int wl_event_source_remove(struct wl_event_source *src) {
+    assert(src == &g_source);
+    ++source_removes;
+    return 0;
+}
 static void maybe_free(struct ahb_buf *ab) { (void)ab; }
 
 static void *g_cur;
@@ -179,12 +187,20 @@ static int sc_layer_present_ahb(AHardwareBuffer *ahb, int w, int h, int acquire_
     g_cur = token;
     return 0;
 }
+static void hide_layer_fake(void) {
+    if (g_cur) { g_pending[g_npending++] = g_cur; g_cur = NULL; }
+}
 FUNCTIONS
 
 static struct dmabuf_buffer bufs[3];
 static struct wl_resource res[3];
 static struct ahb_buf abs_[3];
 static void setup(void) {
+    g_cur = NULL;
+    g_npending = 0;
+    import_ok = 1;
+    source_removes = 0;
+    memset(releases, 0, sizeof(releases));
     wl_list_init(&g_bufs);
     for (int i = 0; i < 3; i++) {
         bufs[i].fd = 10 + i;
@@ -198,14 +214,16 @@ static void setup(void) {
 }
 static void show(int i) { assert(ahb_swapchain_present(&bufs[i], NULL, 64, 64, NULL) == 0); }
 static void drop(int i) { assert(ahb_swapchain_defer_release(&bufs[i], &res[i], NULL, 0) == 1); }
-static void complete_oldest(void) {
+static void complete_oldest_fd(int fd) {
     assert(g_npending > 0);
     void *token = g_pending[0];
     memmove(g_pending, g_pending + 1, (size_t)(--g_npending) * sizeof(*g_pending));
-    int fd = open("/dev/null", O_RDONLY | O_CLOEXEC);
     handle_released((uint64_t)(uintptr_t)token, fd);
 }
-int main(void) {
+static void complete_oldest(void) {
+    complete_oldest_fd(open("/dev/null", O_RDONLY | O_CLOEXEC));
+}
+static void test_aba_callback_after_reshow(void) {
     enum { A, B, C };
     setup();
     show(A);
@@ -219,6 +237,73 @@ int main(void) {
     assert(releases[A] == 0);
     complete_oldest();
     assert(releases[A] == 1 && abs_[A].on_layer == 0 && releases[B] == 1 && releases[C] == 0);
+}
+static void test_reattach_before_render_callback(void) {
+    enum { A, B, C };
+    setup();
+    show(A);
+    drop(A); show(B);
+    ahb_swapchain_cancel_release(&bufs[A]);
+    complete_oldest();
+    assert(releases[A] == 0 && abs_[A].on_layer == 0);
+    show(A);
+    drop(A); show(C);
+    complete_oldest();
+    assert(releases[B] == 0 && abs_[B].on_layer == 0);
+    complete_oldest();
+    assert(releases[A] == 1 && abs_[A].on_layer == 0);
+}
+static void test_already_shown_clears_pending_release(void) {
+    enum { A };
+    setup();
+    show(A);
+    drop(A);
+    show(A);
+    hide_layer_fake();
+    complete_oldest();
+    assert(releases[A] == 0 && abs_[A].on_layer == 0);
+}
+static void test_fallback_fence_reshown(void) {
+    enum { A, B, C };
+    setup();
+    import_ok = 0;
+    show(A);
+    drop(A); show(B);
+    int p1[2]; assert(pipe(p1) == 0);
+    complete_oldest_fd(p1[0]);
+    assert(releases[A] == 0 && abs_[A].on_layer == 0 && abs_[A].fence_src == &g_source);
+    ahb_swapchain_cancel_release(&bufs[A]);
+    drop(A);
+    show(A);
+    assert(source_removes == 1 && abs_[A].fence_src == NULL && abs_[A].fence_fd == -1 && abs_[A].on_layer == 1);
+    close(p1[1]);
+    drop(A); show(C);
+    complete_oldest();
+    int p2[2]; assert(pipe(p2) == 0);
+    complete_oldest_fd(p2[0]);
+    assert(releases[A] == 0 && abs_[A].on_layer == 0 && abs_[A].fence_src == &g_source);
+    on_fence_readable(p2[0], WL_EVENT_READABLE, &abs_[A]);
+    close(p2[1]);
+    assert(releases[A] == 1 && source_removes == 2 && abs_[A].fence_src == NULL && abs_[A].fence_fd == -1);
+}
+static void test_on_fence_readable_ignores_while_on_layer(void) {
+    enum { A };
+    setup();
+    int p[2]; assert(pipe(p) == 0);
+    abs_[A].on_layer = 1;
+    abs_[A].release_pending = 1;
+    abs_[A].fence_src = &g_source;
+    abs_[A].fence_fd = p[0];
+    on_fence_readable(p[0], WL_EVENT_READABLE, &abs_[A]);
+    close(p[1]);
+    assert(releases[A] == 0 && abs_[A].release_pending == 1 && abs_[A].fence_src == NULL && abs_[A].fence_fd == -1);
+}
+int main(void) {
+    test_aba_callback_after_reshow();
+    test_reattach_before_render_callback();
+    test_already_shown_clears_pending_release();
+    test_fallback_fence_reshown();
+    test_on_fence_readable_ignores_while_on_layer();
     return 0;
 }
 '''
@@ -232,7 +317,8 @@ def compile_and_run(test, source, name):
         probe = Path(tmp) / (name + '.c')
         probe.write_text(source)
         binary = Path(tmp) / name
-        built = subprocess.run([cc, '-std=c11', '-Wall', '-Wextra', '-Werror', '-Wno-unused-function', '-UNDEBUG',
+        built = subprocess.run([cc, '-std=c11', '-Wall', '-Wextra', '-Werror', '-Wno-unused-function',
+                                '-Wno-unused-parameter', '-UNDEBUG',
                                 '-I', str(SRC.parent / 'prebuilt/include'), str(probe), '-o', str(binary)],
                                capture_output=True, text=True)
         test.assertEqual(built.returncode, 0, built.stdout + built.stderr)
@@ -257,11 +343,16 @@ class ZeroCopyReshownReleaseTest(unittest.TestCase):
         defines = '\n'.join(re.findall(r'^(?:struct droiddeck_dma_buf_sync_file \{.*?\};|#define DROIDDECK_DMA_BUF_\w+ .*)$',
                                        ahb, re.M))
         struct = re.search(r'struct ahb_buf \{.*?\n\};', ahb, re.S).group()
-        names = ('now_ns', 'find_buf', 'send_deferred_release', 'handle_released', 'ahb_swapchain_present',
-                 'ahb_swapchain_defer_release')
+        names = ('now_ns', 'find_buf', 'send_deferred_release', 'on_fence_readable', 'handle_released',
+                 'ahb_swapchain_present', 'ahb_swapchain_defer_release', 'ahb_swapchain_cancel_release')
         source = SEQUENCE_HARNESS.replace('@SC_LAYER_DEFINE@', self.already_shown).replace('DEFINES', defines)
         source = source.replace('STRUCT', struct).replace('FUNCTIONS', '\n'.join(function(ahb, n) for n in names))
         compile_and_run(self, source, 'sequence')
+
+    def test_compositor_cancels_and_guards_reattached_zero_copy_releases(self):
+        comp = (SRC / 'compositor.c').read_text()
+        self.assertIn('ahb_swapchain_cancel_release(b);', function(comp, 'take_dmabuf'))
+        self.assertIn('buffer_shown_elsewhere(buffer, NULL)', function(comp, 'droiddeck_release_buffer'))
 
 
 if __name__ == '__main__':

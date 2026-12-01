@@ -56,6 +56,7 @@ static struct wl_event_source *wl_event_loop_add_fd(struct wl_event_loop *l, int
                                                     int (*cb)(int, uint32_t, void *), void *d) {
     (void)l; (void)fd; (void)m; (void)cb; (void)d; ++sources; return &g_source;
 }
+static int wl_event_source_remove(struct wl_event_source *src) { (void)src; return 0; }
 static int on_fence_readable(int fd, uint32_t mask, void *data) { (void)fd; (void)mask; (void)data; return 0; }
 static void send_deferred_release(struct ahb_buf *ab) { ++deferred_releases; ab->release_pending = 0; }
 static void maybe_free(struct ahb_buf *ab) { (void)ab; ++frees; }

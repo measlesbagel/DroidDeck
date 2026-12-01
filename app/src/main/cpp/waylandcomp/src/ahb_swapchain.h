@@ -18,6 +18,7 @@ int ahb_swapchain_adopt(struct wl_client *c, struct wl_resource *buffer, struct 
 AHardwareBuffer *ahb_swapchain_display_buffer(const struct dmabuf_buffer *b);
 int ahb_swapchain_present(struct dmabuf_buffer *b, struct surface *s, int scene_w, int scene_h, const struct vkp_draw *draw);
 int ahb_swapchain_defer_release(struct dmabuf_buffer *b, struct wl_resource *buffer, struct surface *s, int paced);
+void ahb_swapchain_cancel_release(struct dmabuf_buffer *b);
 void ahb_swapchain_surface_gone(struct surface *s);
 unsigned ahb_swapchain_stats_take(void);
 int ahb_swapchain_advertised(void);
