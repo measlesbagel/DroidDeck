@@ -241,7 +241,7 @@ class AntigravityTest {
         }
 
         fun runCheck(mode: String): Pair<Int, String> {
-            val pb = ProcessBuilder("python3", "-c", Antigravity.signedIn[2], fakeAgy.path, cache.path)
+            val pb = ProcessBuilder(Antigravity.signedIn.dropLast(2) + listOf(fakeAgy.path, cache.path))
             pb.redirectErrorStream(true)
             pb.environment()["HOME"] = home.path
             pb.environment()["FAKE_AGY_MODE"] = mode
@@ -295,7 +295,7 @@ class AntigravityTest {
         }
 
         fun runSignIn(fail: Boolean): Pair<Int, String> {
-            val pb = ProcessBuilder("python3", "-c", Antigravity.signIn[2], fakeAgy.path, fakeOpener.path)
+            val pb = ProcessBuilder(Antigravity.signIn.dropLast(2) + listOf(fakeAgy.path, fakeOpener.path))
             pb.redirectErrorStream(true)
             pb.environment().remove("DISPLAY")
             pb.environment()["HOME"] = home.path
