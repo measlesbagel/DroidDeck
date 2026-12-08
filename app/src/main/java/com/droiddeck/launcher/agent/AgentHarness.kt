@@ -82,7 +82,7 @@ interface AgentHarness {
         const val DONT_ASK = "dontask"
         const val FULL = "full"
 
-        val all: List<AgentHarness> = listOf(ClaudeCode, Codex, OpenCode)
+        val all: List<AgentHarness> = listOf(ClaudeCode, Codex, OpenCode, Antigravity)
         fun byId(id: String?): AgentHarness = all.firstOrNull { it.id == id } ?: ClaudeCode
     }
 }
@@ -126,6 +126,211 @@ data class AgentEvent(
     /** The id of an approval the CLI no longer waits for. */
     val resolved: String? = null,
 )
+
+/** Shared Agent Client Protocol (ACP) v1 JSON-RPC client over stdio. */
+internal abstract class AcpProtocol : AgentProtocol {
+    private enum class Stage { INIT, SESSION, CONFIG, PROMPT, IDLE }
+
+    private var next = 1
+    private var stage = Stage.IDLE
+    private var pending = -1
+    private var session: String? = null
+    private var resume: String? = null
+    private var cwd = "/root"
+    private val queue = ArrayDeque<(String) -> JSONObject>()
+    private val said = StringBuilder()
+    private val thought = StringBuilder()
+    protected val names = mutableMapOf<String, String>()
+    private val used = mutableMapOf<String, AgentHost.Entry.Used>()
+    private var cost = 0.0
+    private var started = 0L
+    private var configuring = ""
+    private var configured = false
+
+    protected class Diff(val path: String, val oldText: String, val newText: String)
+
+    protected open val defaultFailure: String = ""
+    protected abstract fun configOptions(options: AgentHarness.Options): List<Pair<String, String>>
+    protected abstract fun approval(id: Any, params: JSONObject): AgentHost.Approval
+    protected abstract fun toolEntry(id: String, name: String, input: JSONObject, update: JSONObject, diff: Diff?): AgentHost.Entry.Used
+    protected open fun toolNameFromUpdate(u: JSONObject): String? =
+        if (u.optString("sessionUpdate") == "tool_call") u.optString("title") else null
+
+    override fun answer(approval: AgentHost.Approval, allow: Boolean): String {
+        val payload = JSONObject(approval.payload)
+        val option = if (allow) payload.optString("allow", "once") else payload.optString("deny", "reject")
+        return JSONObject().put("jsonrpc", "2.0").put("id", payload.get("id"))
+            .put("result", JSONObject().put("outcome", JSONObject().put("outcome", "selected").put("optionId", option))).toString()
+    }
+
+    private fun resultOutput(u: JSONObject, rawObj: JSONObject?, failed: Boolean): Pair<String, Boolean> {
+        val rawString = (u.opt("rawOutput") as? String)?.takeIf { it.isNotEmpty() }
+        if (failed) {
+            val text = rawObj?.optString("error")?.ifEmpty { null }
+                ?: rawObj?.optString("output")?.ifEmpty { null }
+                ?: rawString
+                ?: content(u).ifEmpty { defaultFailure }
+            return text to true
+        }
+        val exit = rawObj?.opt("exit_code") ?: rawObj?.optJSONObject("metadata")?.opt("exit")
+        val text = rawObj?.optString("output")?.ifEmpty { null } ?: rawString ?: content(u)
+        return text to (exit is Number && exit.toInt() != 0)
+    }
+
+    override fun input(message: String, conversation: String?, options: AgentHarness.Options, started: Boolean): List<String> {
+        val text = if (conversation == null && options.brief != null) "${options.brief}\n\n$message" else message
+        val prompt = { id: String ->
+            JSONObject().put("sessionId", id).put("prompt", JSONArray().put(JSONObject().put("type", "text").put("text", text)))
+        }
+        queue.clear()
+        val known = session
+        if (!started && known != null && configured) return listOf(send(Stage.PROMPT, "session/prompt", prompt(known)))
+        for ((config, value) in configOptions(options)) {
+            queue += { id: String -> JSONObject().put("sessionId", id).put("configId", config).put("value", value) }
+        }
+        queue += prompt
+        // A session whose options were refused sets them all again before its next prompt.
+        if (!started && known != null) return listOf(advance(known))
+        resume = conversation
+        cwd = options.workdir
+        return listOf(send(Stage.INIT, "initialize", JSONObject().put("protocolVersion", 1).put("clientCapabilities", JSONObject())))
+    }
+
+    private fun send(stage: Stage, method: String, params: JSONObject): String {
+        this.stage = stage
+        pending = next++
+        if (stage == Stage.PROMPT) started = System.currentTimeMillis()
+        return JSONObject().put("jsonrpc", "2.0").put("id", pending).put("method", method).put("params", params).toString()
+    }
+
+    private fun advance(id: String): String {
+        val make = queue.removeFirst()
+        val params = make(id)
+        configuring = params.optString("configId")
+        configured = queue.isEmpty()
+        return if (queue.isEmpty()) send(Stage.PROMPT, "session/prompt", params) else send(Stage.CONFIG, "session/set_config_option", params)
+    }
+
+    override fun parse(line: String): AgentEvent? {
+        val o = runCatching { JSONObject(line) }.getOrNull() ?: return null
+        val method = o.optString("method")
+        val params = o.optJSONObject("params") ?: JSONObject()
+        return when {
+            method.isEmpty() -> response(o)
+            o.has("id") -> request(o.get("id"), method, params)
+            method == "session/update" -> update(params.optJSONObject("update") ?: return null)
+            else -> null
+        }
+    }
+
+    private fun response(o: JSONObject): AgentEvent? {
+        if (o.optInt("id", -1) != pending) return null
+        val error = o.optJSONObject("error")?.let { it.optJSONObject("data")?.optString("message")?.ifEmpty { null } ?: it.optString("message").ifEmpty { "error" } }
+        val result = o.optJSONObject("result") ?: JSONObject()
+        return when (stage) {
+            Stage.INIT -> error?.let(::failed) ?: AgentEvent(reply = listOf(
+                resume?.let { send(Stage.SESSION, "session/resume", JSONObject().put("sessionId", it).put("cwd", cwd).put("mcpServers", JSONArray())) }
+                    ?: send(Stage.SESSION, "session/new", JSONObject().put("cwd", cwd).put("mcpServers", JSONArray())),
+            ))
+            Stage.SESSION -> {
+                if (error != null) return failed(error)
+                val id = result.optString("sessionId").ifEmpty { resume.orEmpty() }.takeIf { it.isNotEmpty() } ?: return failed("no session")
+                session = id
+                AgentEvent(id, reply = listOf(advance(id)))
+            }
+            // A model without effort levels refuses one and the turn goes on with its default; a refused
+            // mode would run a plan turn as a build/default one, so it ends the turn instead.
+            Stage.CONFIG -> if (error != null && configuring == "mode") failed(error) else AgentEvent(reply = listOf(advance(session ?: return null)))
+            Stage.PROMPT -> {
+                stage = Stage.IDLE
+                val usage = result.optJSONObject("usage")
+                val reason = result.optString("stopReason")
+                AgentEvent(
+                    session,
+                    flush() + AgentHost.Entry.Finished(error ?: if (reason == "refusal") "refused" else null),
+                    usage = AgentHost.Usage(
+                        System.currentTimeMillis() - started, cost,
+                        (usage?.optLong("inputTokens") ?: 0) + (usage?.optLong("cachedReadTokens") ?: 0),
+                        (usage?.optLong("outputTokens") ?: 0) + (usage?.optLong("thoughtTokens") ?: 0),
+                    ),
+                )
+            }
+            Stage.IDLE -> null
+        }
+    }
+
+    private fun failed(error: String): AgentEvent {
+        stage = Stage.IDLE
+        configured = false
+        return AgentEvent(session, flush() + AgentHost.Entry.Finished(error))
+    }
+
+    private fun request(id: Any, method: String, params: JSONObject): AgentEvent {
+        if (method != "session/request_permission") {
+            // File writes and terminals stay with the CLI, which does them itself when the client declines.
+            return AgentEvent(reply = listOf(JSONObject().put("id", id).put("jsonrpc", "2.0")
+                .put("error", JSONObject().put("code", -32601).put("message", "DroidDeck cannot answer $method")).toString()))
+        }
+        return AgentEvent(session, flush(), approval = approval(id, params))
+    }
+
+    private fun update(u: JSONObject): AgentEvent? = when (u.optString("sessionUpdate")) {
+        "agent_message_chunk" -> chunk(u)?.let { said.append(it); AgentEvent(session, text = it) }
+        "agent_thought_chunk" -> chunk(u)?.let { thought.append(it); AgentEvent(session, thinking = it) }
+        "tool_call", "tool_call_update" -> AgentEvent(session, flush() + tool(u))
+        "usage_update" -> {
+            u.optJSONObject("cost")?.optDouble("amount")?.takeIf { !it.isNaN() }?.let { cost = it }
+            AgentEvent(session, context = u.optLong("used").takeIf { it > 0 }, window = u.optLong("size").takeIf { it > 0 })
+        }
+        else -> null
+    }
+
+    private fun chunk(u: JSONObject) = u.optJSONObject("content")?.takeIf { it.optString("type") == "text" }?.optString("text")?.takeIf { it.isNotEmpty() }
+
+    private fun flush(): List<AgentHost.Entry> = buildList {
+        thought.toString().trim().takeIf { it.isNotEmpty() }?.let { add(AgentHost.Entry.Thought(it)) }
+        said.toString().trim().takeIf { it.isNotEmpty() }?.let { add(AgentHost.Entry.Said(it)) }
+        thought.clear()
+        said.clear()
+    }
+
+    private fun tool(u: JSONObject): List<AgentHost.Entry> {
+        val id = u.optString("toolCallId")
+        toolNameFromUpdate(u)?.let { names[id] = it }
+        val input = u.optJSONObject("rawInput")?.takeIf { it.length() > 0 }
+        val diff = diffContent(u)
+        val entry = if (input != null || diff != null || used[id] == null) toolEntry(id, names[id].orEmpty(), input ?: JSONObject(), u, diff) else used.getValue(id)
+        used[id] = entry
+        val raw = u.optJSONObject("rawOutput")
+        return when (u.optString("status")) {
+            "completed" -> {
+                val (text, isError) = resultOutput(u, raw, failed = false)
+                listOf(entry, AgentHost.Entry.Result(id, text, isError))
+            }
+            "failed" -> {
+                val (text, _) = resultOutput(u, raw, failed = true)
+                listOf(entry, AgentHost.Entry.Result(id, text, true))
+            }
+            else -> listOf(entry)
+        }
+    }
+
+    protected fun content(u: JSONObject): String {
+        val list = u.optJSONArray("content") ?: return ""
+        return (0 until list.length()).mapNotNull { list.optJSONObject(it)?.optJSONObject("content")?.optString("text") }.joinToString("\n")
+    }
+
+    protected fun diffContent(u: JSONObject): Diff? {
+        val list = u.optJSONArray("content") ?: return null
+        for (i in 0 until list.length()) {
+            val block = list.optJSONObject(i)?.takeIf { it.optString("type") == "diff" } ?: continue
+            val oldText = if (block.isNull("oldText")) "" else block.optString("oldText")
+            val newText = if (block.isNull("newText")) "" else block.optString("newText")
+            return Diff(block.optString("path"), oldText, newText)
+        }
+        return null
+    }
+}
 
 /** Claude Code: `claude -p` with stream-json input and output, resumed by session id. */
 object ClaudeCode : AgentHarness {
@@ -815,137 +1020,21 @@ object OpenCode : AgentHarness {
 
     override fun protocol(): AgentProtocol = Protocol()
 
-    /** `opencode acp`: the Agent Client Protocol, JSON-RPC over stdio. */
     @VisibleForTesting
-    internal class Protocol : AgentProtocol {
-        private enum class Stage { INIT, SESSION, CONFIG, PROMPT, IDLE }
-
-        private var next = 1
-        private var stage = Stage.IDLE
-        private var pending = -1
-        private var session: String? = null
-        private var resume: String? = null
-        private var cwd = "/root"
-        /** Requests for the session still to send, each once the one before it has been answered. */
-        private val queue = ArrayDeque<(String) -> JSONObject>()
-        private val said = StringBuilder()
-        private val thought = StringBuilder()
-        /** Each tool call's name, which only its first update carries, and its latest entry. */
-        private val names = mutableMapOf<String, String>()
-        private val used = mutableMapOf<String, AgentHost.Entry.Used>()
-        private var cost = 0.0
-        private var started = 0L
-
-        override fun input(message: String, conversation: String?, options: AgentHarness.Options, started: Boolean): List<String> {
-            val text = if (conversation == null && options.brief != null) "${options.brief}\n\n$message" else message
-            val prompt = { id: String ->
-                JSONObject().put("sessionId", id).put("prompt", JSONArray().put(JSONObject().put("type", "text").put("text", text)))
-            }
-            queue.clear()
-            val known = session
-            if (!started && known != null && configured) return listOf(send(Stage.PROMPT, "session/prompt", prompt(known)))
-            fun option(config: String, value: String) = { id: String -> JSONObject().put("sessionId", id).put("configId", config).put("value", value) }
-            options.model?.let { queue += option("model", it) }
-            options.effort?.let { queue += option("effort", it) }
-            queue += option("mode", if (options.plan) "plan" else "build")
-            queue += prompt
-            // A session whose options were refused sets them all again before its next prompt.
-            if (!started && known != null) return listOf(advance(known))
-            resume = conversation
-            cwd = options.workdir
-            return listOf(send(Stage.INIT, "initialize", JSONObject().put("protocolVersion", 1).put("clientCapabilities", JSONObject())))
+    internal class Protocol : AcpProtocol() {
+        override fun configOptions(options: AgentHarness.Options) = buildList {
+            options.model?.let { add("model" to it) }
+            options.effort?.let { add("effort" to it) }
+            add("mode" to if (options.plan) "plan" else "build")
         }
 
-        private fun send(stage: Stage, method: String, params: JSONObject): String {
-            this.stage = stage
-            pending = next++
-            if (stage == Stage.PROMPT) started = System.currentTimeMillis()
-            return JSONObject().put("jsonrpc", "2.0").put("id", pending).put("method", method).put("params", params).toString()
-        }
-
-        /** The next queued request: the prompt once nothing else is left. */
-        private fun advance(id: String): String {
-            val make = queue.removeFirst()
-            val params = make(id)
-            configuring = params.optString("configId")
-            configured = queue.isEmpty()
-            return if (queue.isEmpty()) send(Stage.PROMPT, "session/prompt", params) else send(Stage.CONFIG, "session/set_config_option", params)
-        }
-
-        /** The config option the pending set_config_option sets. */
-        private var configuring = ""
-        /** The session's model, effort and mode were all set, so a later prompt can go straight to it. */
-        private var configured = false
-
-        override fun answer(approval: AgentHost.Approval, allow: Boolean): String = JSONObject(approval.payload).put("jsonrpc", "2.0")
-            .put("result", JSONObject().put("outcome", JSONObject().put("outcome", "selected").put("optionId", if (allow) "once" else "reject"))).toString()
-
-        override fun parse(line: String): AgentEvent? {
-            val o = runCatching { JSONObject(line) }.getOrNull() ?: return null
-            val method = o.optString("method")
-            val params = o.optJSONObject("params") ?: JSONObject()
-            return when {
-                method.isEmpty() -> response(o)
-                o.has("id") -> request(o.get("id"), method, params)
-                method == "session/update" -> update(params.optJSONObject("update") ?: return null)
-                else -> null
-            }
-        }
-
-        private fun response(o: JSONObject): AgentEvent? {
-            if (o.optInt("id", -1) != pending) return null
-            val error = o.optJSONObject("error")?.let { it.optJSONObject("data")?.optString("message")?.ifEmpty { null } ?: it.optString("message").ifEmpty { "error" } }
-            val result = o.optJSONObject("result") ?: JSONObject()
-            return when (stage) {
-                Stage.INIT -> error?.let(::failed) ?: AgentEvent(reply = listOf(
-                    resume?.let { send(Stage.SESSION, "session/resume", JSONObject().put("sessionId", it).put("cwd", cwd).put("mcpServers", JSONArray())) }
-                        ?: send(Stage.SESSION, "session/new", JSONObject().put("cwd", cwd).put("mcpServers", JSONArray())),
-                ))
-                Stage.SESSION -> {
-                    if (error != null) return failed(error)
-                    val id = result.optString("sessionId").ifEmpty { resume.orEmpty() }.takeIf { it.isNotEmpty() } ?: return failed("no session")
-                    session = id
-                    AgentEvent(id, reply = listOf(advance(id)))
-                }
-                // A model without effort levels refuses one and the turn goes on with its default; a refused
-                // mode would run a plan turn as a build one, so it ends the turn instead.
-                Stage.CONFIG -> if (error != null && configuring == "mode") failed(error) else AgentEvent(reply = listOf(advance(session ?: return null)))
-                Stage.PROMPT -> {
-                    stage = Stage.IDLE
-                    val usage = result.optJSONObject("usage")
-                    val reason = result.optString("stopReason")
-                    AgentEvent(
-                        session,
-                        flush() + AgentHost.Entry.Finished(error ?: if (reason == "refusal") "refused" else null),
-                        usage = AgentHost.Usage(
-                            System.currentTimeMillis() - started, cost,
-                            (usage?.optLong("inputTokens") ?: 0) + (usage?.optLong("cachedReadTokens") ?: 0),
-                            (usage?.optLong("outputTokens") ?: 0) + (usage?.optLong("thoughtTokens") ?: 0),
-                        ),
-                    )
-                }
-                Stage.IDLE -> null
-            }
-        }
-
-        private fun failed(error: String): AgentEvent {
-            stage = Stage.IDLE
-            configured = false
-            return AgentEvent(session, flush() + AgentHost.Entry.Finished(error))
-        }
-
-        private fun request(id: Any, method: String, params: JSONObject): AgentEvent {
+        override fun approval(id: Any, params: JSONObject): AgentHost.Approval {
             val payload = JSONObject().put("id", id).toString()
-            if (method != "session/request_permission") {
-                // File writes and terminals stay with OpenCode, which does them itself when the client declines.
-                return AgentEvent(reply = listOf(JSONObject(payload).put("jsonrpc", "2.0")
-                    .put("error", JSONObject().put("code", -32601).put("message", "DroidDeck cannot answer $method")).toString()))
-            }
             val call = params.optJSONObject("toolCall") ?: JSONObject()
             val raw = call.optJSONObject("rawInput") ?: JSONObject()
             val name = names[call.optString("toolCallId")] ?: call.optString("kind")
             val kind = call.optString("kind")
-            val approval = when {
+            return when {
                 kind == "execute" -> AgentHost.Approval(id.toString(), "Bash", firstLine(raw.optString("command")), raw.optString("command"), payload)
                 // OpenCode asks for a folder outside the workspace on its own, before the tool's own ask.
                 raw.has("parentDir") -> AgentHost.Approval(
@@ -958,51 +1047,9 @@ object OpenCode : AgentHarness {
                 }
                 else -> AgentHost.Approval(id.toString(), toolName(name), call.optString("title"), raw.toString(2), payload)
             }
-            return AgentEvent(session, flush(), approval = approval)
         }
 
-        private fun update(u: JSONObject): AgentEvent? = when (u.optString("sessionUpdate")) {
-            "agent_message_chunk" -> chunk(u)?.let { said.append(it); AgentEvent(session, text = it) }
-            "agent_thought_chunk" -> chunk(u)?.let { thought.append(it); AgentEvent(session, thinking = it) }
-            "tool_call", "tool_call_update" -> AgentEvent(session, flush() + tool(u))
-            "usage_update" -> {
-                u.optJSONObject("cost")?.optDouble("amount")?.takeIf { !it.isNaN() }?.let { cost = it }
-                AgentEvent(session, context = u.optLong("used").takeIf { it > 0 }, window = u.optLong("size").takeIf { it > 0 })
-            }
-            else -> null
-        }
-
-        private fun chunk(u: JSONObject) = u.optJSONObject("content")?.takeIf { it.optString("type") == "text" }?.optString("text")?.takeIf { it.isNotEmpty() }
-
-        /** What was written since the last entry, as whole entries. */
-        private fun flush(): List<AgentHost.Entry> = buildList {
-            thought.toString().trim().takeIf { it.isNotEmpty() }?.let { add(AgentHost.Entry.Thought(it)) }
-            said.toString().trim().takeIf { it.isNotEmpty() }?.let { add(AgentHost.Entry.Said(it)) }
-            thought.clear()
-            said.clear()
-        }
-
-        private fun tool(u: JSONObject): List<AgentHost.Entry> {
-            val id = u.optString("toolCallId")
-            if (u.optString("sessionUpdate") == "tool_call") names[id] = u.optString("title")
-            val input = u.optJSONObject("rawInput")?.takeIf { it.length() > 0 }
-            val entry = if (input != null || used[id] == null) tool(id, names[id].orEmpty(), input ?: JSONObject()) else used.getValue(id)
-            used[id] = entry
-            val raw = u.optJSONObject("rawOutput")
-            return when (u.optString("status")) {
-                "completed" -> {
-                    val exit = raw?.optJSONObject("metadata")?.opt("exit")
-                    listOf(entry, AgentHost.Entry.Result(id, raw?.optString("output")?.ifEmpty { null } ?: content(u), exit is Number && exit.toInt() != 0))
-                }
-                "failed" -> listOf(entry, AgentHost.Entry.Result(id, raw?.optString("error")?.ifEmpty { null } ?: content(u), true))
-                else -> listOf(entry)
-            }
-        }
-
-        private fun content(u: JSONObject): String {
-            val list = u.optJSONArray("content") ?: return ""
-            return (0 until list.length()).mapNotNull { list.optJSONObject(it)?.optJSONObject("content")?.optString("text") }.joinToString("\n")
-        }
+        override fun toolEntry(id: String, name: String, input: JSONObject, update: JSONObject, diff: Diff?) = tool(id, name, input)
     }
 
     private fun toolName(name: String) = name.replaceFirstChar { it.uppercase() }.ifEmpty { "Tool" }
@@ -1030,6 +1077,212 @@ object OpenCode : AgentHarness {
         val mark = when (todo.optString("status")) { "completed" -> "[x]"; "in_progress" -> "[~]"; else -> "[ ]" }
         "$mark ${todo.optString("content")}"
     }.joinToString("\n")
+}
+
+/** Google Antigravity CLI: `agy acp`, the Agent Client Protocol over stdio, signed in via Google OAuth. */
+object Antigravity : AgentHarness {
+    override val id = "antigravity"
+    override val name = "Antigravity"
+    override val binary = "/root/.local/bin/agy"
+    override val skills = "root/.gemini/config/skills"
+    override val instructions = "root/.gemini/AGENTS.md"
+    override val install = "curl -fsSL https://antigravity.google/cli/install.sh | bash"
+    private const val MODELS = "root/.cache/droiddeck/antigravity-models.json"
+    private const val LOG_FILE = "/root/.cache/droiddeck/antigravity-acp.log"
+
+    // `agy` has no standalone auth-status command and `agy acp` invokes xdg-open (requiring DISPLAY) for
+    // Google OAuth, falling back to file-based token storage when no D-Bus session bus is present.
+    private val ACP_AUTH_SCRIPT = """
+        import json, os, subprocess, sys, tempfile
+        mode, binary, arg = sys.argv[1], sys.argv[2], sys.argv[3]
+        cache_dir = os.path.dirname(arg) if mode == "check" else os.path.expanduser("~/.cache/droiddeck")
+        os.makedirs(cache_dir, exist_ok=True)
+        log = os.path.join(cache_dir, "antigravity-check.log" if mode == "check" else "antigravity-auth.log")
+        with tempfile.TemporaryDirectory() as td:
+            env = dict(os.environ)
+            if mode == "login":
+                os.symlink(arg, os.path.join(td, "xdg-open"))
+                env["PATH"] = td + ":" + env.get("PATH", "")
+                env.setdefault("DISPLAY", ":0")
+            p = subprocess.Popen([binary, "acp", "--log-file", log], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, env=env)
+            def rpc(req):
+                p.stdin.write(json.dumps(req) + "\n")
+                p.stdin.flush()
+                for line in p.stdout:
+                    try:
+                        msg = json.loads(line)
+                    except Exception:
+                        continue
+                    if msg.get("id") == req["id"]:
+                        return msg
+                return None
+            sid = None
+            try:
+                if not rpc({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": 1, "clientCapabilities": {}}}):
+                    print("Could not start Antigravity", flush=True)
+                    sys.exit(1)
+                if mode == "login":
+                    print("Opening browser to sign in...", flush=True)
+                    res = rpc({"jsonrpc": "2.0", "id": 2, "method": "authenticate", "params": {"methodId": "oauth-personal"}})
+                    if not res or "error" in res:
+                        print((res or {}).get("error", {}).get("message", "Sign-in failed"), flush=True)
+                        sys.exit(1)
+                else:
+                    res = rpc({"jsonrpc": "2.0", "id": 2, "method": "session/new", "params": {"cwd": os.path.expanduser("~"), "mcpServers": []}})
+                    if not res or "error" in res or "result" not in res:
+                        print((res or {}).get("error", {}).get("message", "Not signed in"), flush=True)
+                        sys.exit(1)
+                    result = res["result"]
+                    for opt in result.get("configOptions") or []:
+                        if opt.get("id") == "model" and isinstance(opt.get("options"), list):
+                            tmp = f"{arg}.{os.getpid()}"
+                            with open(tmp, "w") as f:
+                                json.dump(opt["options"], f)
+                            os.replace(tmp, arg)
+                            break
+                    sid = result.get("sessionId")
+                    if sid:
+                        rpc({"jsonrpc": "2.0", "id": 3, "method": "session/close", "params": {"sessionId": sid}})
+            finally:
+                p.terminate()
+                try:
+                    p.wait(timeout=3)
+                except Exception:
+                    p.kill()
+                if sid:
+                    for suffix in ("", "-wal", "-shm"):
+                        try:
+                            os.remove(os.path.expanduser(f"~/.gemini/antigravity-cli/conversations/{sid}.db{suffix}"))
+                        except OSError:
+                            pass
+    """.trimIndent()
+
+    override val signedIn = listOf("python3", "-c", ACP_AUTH_SCRIPT, "check", binary, "/$MODELS")
+    override val signIn = listOf("python3", "-c", ACP_AUTH_SCRIPT, "login", binary, "/root/.local/bin/android-open")
+    override val plans = true
+    override val efforts = listOf("low", "medium", "high", "xhigh", "max")
+
+    // Antigravity's auto mode requires OS terminal sandboxing, which proot does not provide.
+    override val permissions = listOf(
+        AgentHarness.Permission(AgentHarness.ASK, R.string.agent_permission_ask, R.string.agent_permission_ask_hint),
+        AgentHarness.Permission(AgentHarness.EDITS, R.string.agent_permission_edits, R.string.agent_permission_edits_hint),
+        AgentHarness.Permission(AgentHarness.FULL, R.string.agent_permission_full, R.string.agent_permission_full_hint),
+    )
+
+    private class Listed(val path: String, val modified: Long, val models: List<AgentHarness.Model>)
+    @Volatile private var listed: Listed? = null
+
+    override fun models(rootfs: File): List<AgentHarness.Model> {
+        val file = File(rootfs, MODELS)
+        val modified = file.lastModified().takeIf { it > 0 } ?: return emptyList()
+        listed?.takeIf { it.path == file.path && it.modified == modified }?.let { return it.models }
+        return runCatching { parseModels(file.readText()) }.getOrNull()?.also { listed = Listed(file.path, modified, it) }.orEmpty()
+    }
+
+    @VisibleForTesting
+    internal fun parseModels(text: String): List<AgentHarness.Model> {
+        val list = runCatching { JSONArray(text) }.getOrNull() ?: return emptyList()
+        return (0 until list.length()).mapNotNull { i ->
+            val o = list.optJSONObject(i) ?: return@mapNotNull null
+            val id = o.optString("value").ifEmpty { o.optString("modelId") }.takeIf { it.isNotEmpty() } ?: return@mapNotNull null
+            AgentHarness.Model(id, o.optString("name").ifEmpty { id })
+        }
+    }
+
+    override fun turn(message: String, conversation: String?, options: AgentHarness.Options) =
+        withoutStderr("antigravity", buildList {
+            addAll(listOf(binary, "acp", "--log-file", LOG_FILE))
+            if (options.permission == AgentHarness.FULL && !options.plan) add("--dangerously-skip-permissions")
+        })
+
+    override fun protocol(): AgentProtocol = Protocol()
+
+    @VisibleForTesting
+    internal class Protocol : AcpProtocol() {
+        override val defaultFailure = DENIED
+
+        override fun configOptions(options: AgentHarness.Options) = buildList {
+            options.model?.let { add("model" to it) }
+            options.effort?.let { add("thought_level" to it) }
+            add("mode" to when {
+                options.plan -> "plan"
+                options.permission == AgentHarness.EDITS -> "accept-edits"
+                else -> "default"
+            })
+        }
+
+        override fun approval(id: Any, params: JSONObject): AgentHost.Approval {
+            val options = params.optJSONArray("options")
+            val payload = JSONObject()
+                .put("id", id)
+                .put("allow", findOption(options, "allow_once") ?: "allow")
+                .put("deny", findOption(options, "reject_once") ?: "deny")
+                .toString()
+            val call = params.optJSONObject("toolCall") ?: JSONObject()
+            val raw = call.optJSONObject("rawInput") ?: JSONObject()
+            val name = call.optString("name").ifEmpty { names[call.optString("toolCallId")].orEmpty() }
+            val (tool, detail, body) = formatTool(name, call.optString("kind"), raw, call.optString("title"), diffContent(call))
+            return AgentHost.Approval(id.toString(), tool, detail, body, payload)
+        }
+
+        override fun toolNameFromUpdate(u: JSONObject): String? {
+            val explicit = u.optString("name").takeIf { it.isNotEmpty() }
+            if (explicit != null) return explicit
+            return if (u.optString("sessionUpdate") == "tool_call") u.optString("title").ifEmpty { u.optString("kind") } else null
+        }
+
+        override fun toolEntry(id: String, name: String, input: JSONObject, update: JSONObject, diff: Diff?): AgentHost.Entry.Used {
+            val (tool, detail, body) = formatTool(name, update.optString("kind"), input, update.optString("title"), diff)
+            return AgentHost.Entry.Used(id, tool, detail, body)
+        }
+
+        private fun formatTool(name: String, kind: String, input: JSONObject, title: String, diff: Diff?): Triple<String, String, String> {
+            val path = diff?.path?.ifEmpty { null } ?: input.optString("Path").ifEmpty { input.optString("filePath") }
+            return when {
+                kind == "execute" || name == "run_command" -> {
+                    val cmd = input.optString("CommandLine").ifEmpty { input.optString("command") }
+                    Triple("Bash", firstLine(cmd), cmd)
+                }
+                diff != null -> {
+                    val label = if (name == "write_file" && diff.oldText.isEmpty()) "Write" else "Edit"
+                    Triple(label, path, "$path\n${lineDiff(diff.oldText, diff.newText)}")
+                }
+                name == "edit_file" -> Triple("Edit", path, "$path\n${lineDiff(input.optString("Target"), input.optString("Replacement"))}")
+                name == "write_file" -> Triple("Write", path, "$path\n${lineDiff("", input.optString("Content"))}")
+                else -> Triple(toolName(name, kind), detail(input, title), if (input.length() == 0) "" else input.toString(2))
+            }
+        }
+
+        private fun findOption(options: JSONArray?, kind: String): String? {
+            options ?: return null
+            for (i in 0 until options.length()) {
+                val o = options.optJSONObject(i) ?: continue
+                if (o.optString("kind") == kind) return o.optString("optionId").takeIf { it.isNotEmpty() }
+            }
+            return null
+        }
+    }
+
+    private fun toolName(name: String, kind: String): String = when (name) {
+        "run_command" -> "Bash"
+        "edit_file" -> "Edit"
+        "write_file" -> "Write"
+        "read_file" -> "Read"
+        "grep_search" -> "Grep"
+        "find_by_name" -> "Find"
+        "list_dir" -> "List"
+        "search_web" -> "WebSearch"
+        "read_url_content" -> "WebFetch"
+        else -> (name.ifEmpty { kind }).split('_').filter { it.isNotEmpty() }
+            .joinToString("") { it.replaceFirstChar { c -> c.uppercase() } }.ifEmpty { "Tool" }
+    }
+
+    private fun detail(input: JSONObject, fallbackTitle: String): String {
+        for (key in listOf("Path", "DirectoryPath", "SearchPath", "CommandLine", "Query", "Url", "filePath", "path", "pattern", "url", "query", "command")) {
+            input.optString(key).takeIf { it.isNotEmpty() }?.let { return firstLine(it) }
+        }
+        return firstLine(fallbackTitle)
+    }
 }
 
 @VisibleForTesting
