@@ -63,6 +63,8 @@
     <string name="lsfg_npu_unavailable">Aplicațiile nu pot folosi NPU-ul acestui dispozitiv</string>
     <string name="lsfg_npu_dll">Această versiune de Lossless Scaling nu funcționează cu NPU</string>
     <string name="lsfg_npu_failed">Motorul NPU nu a pornit</string>
+    <string name="lsfg_flow_scale">Scara fluxului %1$d%%</string>
+    <string name="lsfg_flow_scale_hint">Se aplică tuturor jocurilor. O valoare mai mare afișează mai puține artefacte și folosește mai mult GPU</string>
     <string name="hud_fg_unsupported">%1$s: neacceptat</string>
     <string name="hud_fg_failed">%1$s: motor eșuat</string>
     <string name="hud_fg_needs_lossless">%1$s: necesită Lossless Scaling</string>
@@ -2752,6 +2754,7 @@
     <string name="library_display_smaller">Carduri mai mici</string>
     <string name="library_display_title">Afișează titlul</string>
     <string name="library_display_size">Afișează dimensiunea</string>
+    <string name="library_display_ratings">Afișează evaluările</string>
     <string name="stores_sort_last_played">Jucate recent</string>
     <string name="stores_sort_recently_installed">Instalate recent</string>
     <string name="stores_sort_title_asc">Titlu A–Z</string>
@@ -2759,6 +2762,8 @@
     <string name="stores_sort_size_desc">Dimensiune: cea mai mare</string>
     <string name="stores_sort_size_asc">Dimensiune: cea mai mică</string>
     <string name="stores_sort_release_date">Data lansării</string>
+    <string name="stores_sort_metacritic">Scor Metacritic</string>
+    <string name="stores_sort_steam_rating">Evaluare Steam</string>
     <string name="stores_view_list">Vizualizare listă</string>
     <string name="stores_view_cards">Vizualizare carduri</string>
     <string name="stores_view_capsules">Vizualizare coperți</string>
@@ -3000,6 +3005,19 @@
     <string name="gpu_mode_pair_detail">Alege o pereche; setează ambele drivere deodată</string>
     <string name="gpu_mode_mix">Combinație liberă</string>
     <string name="gpu_mode_mix_detail">Alege afișarea și mediul de execuție separat</string>
+    <string name="fex_builds_title">Versiuni FEX</string>
+    <string name="fex_mode_title">Cum se alege FEX</string>
+    <string name="fex_mode_auto_detail">Cea mai nouă versiune, mereu la zi</string>
+    <string name="fex_mode_pair_detail">Alegeți o versiune; setează ambele părți</string>
+    <string name="fex_mode_mix_detail">Alegeți Linux și Windows separat</string>
+    <string name="fex_slot_linux">FEX pentru Linux</string>
+    <string name="fex_slot_windows">DLL-uri Windows</string>
+    <string name="fex_pair_title">Alegeți o versiune</string>
+    <string name="fex_mix_title">Alegeți fiecare parte</string>
+    <string name="fex_change_linux">Schimbați FEX pentru Linux</string>
+    <string name="fex_change_windows">Schimbați DLL-urile Windows</string>
+    <string name="fex_builds_group">Versiuni</string>
+    <string name="fex_none_listed">Încă nu există versiuni. Reîmprospătați pentru a le căuta.</string>
     <string name="gpu_mode_pair_short">Pereche</string>
     <string name="gpu_mode_mix_short">Mixt</string>
     <string name="gpu_src_auto">AUTOMAT</string>

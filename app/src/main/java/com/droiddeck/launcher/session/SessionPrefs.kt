@@ -401,6 +401,12 @@ object SessionPrefs {
         prefs(context).edit().putBoolean("libraryShowSize", show).apply()
     }
 
+    fun libraryShowRatings(context: Context): Boolean = prefs(context).getBoolean("libraryShowRatings", false)
+
+    fun setLibraryShowRatings(context: Context, show: Boolean) {
+        prefs(context).edit().putBoolean("libraryShowRatings", show).apply()
+    }
+
     fun libraryShowHidden(context: Context): Boolean = prefs(context).getBoolean("libraryShowHidden", false)
 
     fun setLibraryShowHidden(context: Context, show: Boolean) {
@@ -607,7 +613,8 @@ object SessionPrefs {
 
     private fun idList(raw: String?): List<String> = raw.orEmpty().split(',').map { it.trim() }.filter { it.isNotEmpty() }
 
-    val STORES_SORTS = listOf("lastPlayed", "recentlyInstalled", "titleAsc", "titleDesc", "sizeDesc", "sizeAsc", "releaseDateDesc")
+    val RATING_SORTS = setOf("metacriticDesc", "steamRatingDesc")
+    val STORES_SORTS = listOf("lastPlayed", "recentlyInstalled", "titleAsc", "titleDesc", "sizeDesc", "sizeAsc", "releaseDateDesc") + RATING_SORTS
     val STORES_VIEWS = listOf("cards", "capsules", "list")
     const val DEFAULT_STORES_VIEW = "capsules"
 
@@ -761,7 +768,9 @@ object SessionPrefs {
     private fun mangoappSession(context: Context) =
         SessionState.mode == SessionService.MODE_STEAM && mangoapp(context)
 
-    fun lowLatency(context: Context): Boolean = prefs(context).getBoolean("lowLatency", true)
+    const val LOW_LATENCY_DEFAULT = false
+
+    fun lowLatency(context: Context): Boolean = prefs(context).getBoolean("lowLatency", LOW_LATENCY_DEFAULT)
 
     fun setLowLatency(context: Context, on: Boolean) {
         prefs(context).edit().putBoolean("lowLatency", on).apply()
@@ -918,6 +927,27 @@ object SessionPrefs {
         require(mode == ComponentUpdates.AUTO || mode == ComponentUpdates.MANUAL)
         prefs(context).edit().putString("componentMode.$comp", mode).commit()
     }
+
+    fun fexChoice(context: Context): FexCatalog.Choice = prefs(context).let { p ->
+        FexCatalog.Choice(
+            p.getString("fexMode", FexCatalog.AUTO)?.takeIf { it in FexCatalog.MODES } ?: FexCatalog.AUTO,
+            p.getString("fexPair", null).orEmpty(),
+            p.getString("fexMixLinux", null).orEmpty(),
+            p.getString("fexMixWindows", null).orEmpty(),
+        )
+    }
+
+    fun setFexChoice(context: Context, choice: FexCatalog.Choice) {
+        require(choice.mode in FexCatalog.MODES)
+        val edit = prefs(context).edit()
+        if (choice != fexChoice(context)) {
+            edit.putLong("fexChoiceAt", System.currentTimeMillis())
+        }
+        edit.putString("fexMode", choice.mode).putString("fexPair", choice.pair)
+            .putString("fexMixLinux", choice.linux).putString("fexMixWindows", choice.windows).commit()
+    }
+
+    fun fexChoiceAt(context: Context): Long = prefs(context).getLong("fexChoiceAt", 0L)
 
     fun settleGpuDriverMode(context: Context) {
         val p = prefs(context)

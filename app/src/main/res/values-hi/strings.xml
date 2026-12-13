@@ -63,6 +63,8 @@
     <string name="lsfg_npu_unavailable">ऐप्स इस डिवाइस के NPU का उपयोग नहीं कर सकते</string>
     <string name="lsfg_npu_dll">Lossless Scaling का यह संस्करण NPU के साथ काम नहीं करता</string>
     <string name="lsfg_npu_failed">NPU इंजन शुरू नहीं हुआ</string>
+    <string name="lsfg_flow_scale">फ़्लो स्केल %1$d%%</string>
+    <string name="lsfg_flow_scale_hint">सभी गेम पर लागू होता है। अधिक मान पर कम आर्टिफ़ैक्ट दिखते हैं और GPU का उपयोग बढ़ता है</string>
     <string name="hud_fg_unsupported">%1$s: असमर्थित</string>
     <string name="hud_fg_failed">%1$s: इंजन विफल</string>
     <string name="hud_fg_needs_lossless">%1$s: को Lossless Scaling चाहिए</string>
@@ -2726,6 +2728,7 @@
     <string name="library_display_smaller">छोटे कार्ड</string>
     <string name="library_display_title">टाइटल दिखाएं</string>
     <string name="library_display_size">साइज़ दिखाएं</string>
+    <string name="library_display_ratings">रेटिंग दिखाएं</string>
     <string name="stores_sort_last_played">हाल में खेले गए</string>
     <string name="stores_sort_recently_installed">हाल में इंस्टॉल किए गए</string>
     <string name="stores_sort_title_asc">शीर्षक A–Z</string>
@@ -2733,6 +2736,8 @@
     <string name="stores_sort_size_desc">आकार: सबसे बड़ा</string>
     <string name="stores_sort_size_asc">आकार: सबसे छोटा</string>
     <string name="stores_sort_release_date">रिलीज़ तिथि</string>
+    <string name="stores_sort_metacritic">Metacritic स्कोर</string>
+    <string name="stores_sort_steam_rating">Steam रेटिंग</string>
     <string name="stores_view_list">सूची दृश्य</string>
     <string name="stores_view_cards">कार्ड दृश्य</string>
     <string name="stores_view_capsules">कवर व्यू</string>
@@ -2972,6 +2977,19 @@
     <string name="gpu_mode_pair_detail">जोड़ी चुनें; दोनों ड्राइवर सेट कर देती है</string>
     <string name="gpu_mode_mix">मुक्त मिश्रण</string>
     <string name="gpu_mode_mix_detail">डिस्प्ले और रनटाइम अलग-अलग चुनें</string>
+    <string name="fex_builds_title">FEX बिल्ड</string>
+    <string name="fex_mode_title">FEX कैसे चुना जाता है</string>
+    <string name="fex_mode_auto_detail">सबसे नया बिल्ड, हमेशा अपडेट</string>
+    <string name="fex_mode_pair_detail">एक बिल्ड चुनें; यह दोनों हिस्से सेट करता है</string>
+    <string name="fex_mode_mix_detail">Linux और Windows अलग-अलग चुनें</string>
+    <string name="fex_slot_linux">Linux FEX</string>
+    <string name="fex_slot_windows">Windows DLL</string>
+    <string name="fex_pair_title">बिल्ड चुनें</string>
+    <string name="fex_mix_title">हर हिस्सा चुनें</string>
+    <string name="fex_change_linux">Linux FEX बदलें</string>
+    <string name="fex_change_windows">Windows DLL बदलें</string>
+    <string name="fex_builds_group">बिल्ड</string>
+    <string name="fex_none_listed">अभी कोई बिल्ड नहीं है। खोजने के लिए रीफ़्रेश करें।</string>
     <string name="gpu_mode_pair_short">जोड़ी</string>
     <string name="gpu_mode_mix_short">मिश्रित</string>
     <string name="gpu_src_auto">ऑटो</string>

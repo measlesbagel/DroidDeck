@@ -63,6 +63,8 @@
     <string name="lsfg_npu_unavailable">Uygulamalar bu cihazın NPU\'sunu kullanamıyor</string>
     <string name="lsfg_npu_dll">Lossless Scaling\'in bu sürümü NPU ile çalışmıyor</string>
     <string name="lsfg_npu_failed">NPU motoru başlatılamadı</string>
+    <string name="lsfg_flow_scale">Akış ölçeği %%%1$d</string>
+    <string name="lsfg_flow_scale_hint">Tüm oyunlar için geçerlidir. Daha yüksek değer daha az bozulma gösterir ve daha fazla GPU kullanır</string>
     <string name="hud_fg_unsupported">%1$s: desteklenmiyor</string>
     <string name="hud_fg_failed">%1$s: motor hatası</string>
     <string name="hud_fg_needs_lossless">%1$s: Lossless Scaling gerekli</string>
@@ -2718,6 +2720,7 @@
     <string name="library_display_smaller">Daha küçük kartlar</string>
     <string name="library_display_title">Başlığı göster</string>
     <string name="library_display_size">Boyutu göster</string>
+    <string name="library_display_ratings">Puanları göster</string>
     <string name="stores_sort_last_played">Son oynanan</string>
     <string name="stores_sort_recently_installed">Son yüklenen</string>
     <string name="stores_sort_title_asc">Başlık A–Z</string>
@@ -2725,6 +2728,8 @@
     <string name="stores_sort_size_desc">Boyut: en büyük</string>
     <string name="stores_sort_size_asc">Boyut: en küçük</string>
     <string name="stores_sort_release_date">Çıkış tarihi</string>
+    <string name="stores_sort_metacritic">Metacritic puanı</string>
+    <string name="stores_sort_steam_rating">Steam değerlendirmesi</string>
     <string name="stores_view_list">Liste görünümü</string>
     <string name="stores_view_cards">Kart görünümü</string>
     <string name="stores_view_capsules">Kapak görünümü</string>
@@ -2961,6 +2966,19 @@
     <string name="gpu_mode_pair_detail">Bir çift seçin; iki sürücüyü birden ayarlar</string>
     <string name="gpu_mode_mix">Karıştır ve eşleştir</string>
     <string name="gpu_mode_mix_detail">Ekran ve çalışma zamanını ayrı ayrı seçin</string>
+    <string name="fex_builds_title">FEX derlemeleri</string>
+    <string name="fex_mode_title">FEX nasıl seçilir</string>
+    <string name="fex_mode_auto_detail">En yeni derleme, hep güncel</string>
+    <string name="fex_mode_pair_detail">Bir derleme seçin; iki parçayı da ayarlar</string>
+    <string name="fex_mode_mix_detail">Linux ve Windows\'u ayrı seçin</string>
+    <string name="fex_slot_linux">Linux FEX</string>
+    <string name="fex_slot_windows">Windows DLL\'leri</string>
+    <string name="fex_pair_title">Derleme seçin</string>
+    <string name="fex_mix_title">Her parçayı seçin</string>
+    <string name="fex_change_linux">Linux FEX\'i değiştir</string>
+    <string name="fex_change_windows">Windows DLL\'lerini değiştir</string>
+    <string name="fex_builds_group">Derlemeler</string>
+    <string name="fex_none_listed">Henüz derleme yok. Aramak için yenileyin.</string>
     <string name="gpu_mode_pair_short">Çift</string>
     <string name="gpu_mode_mix_short">Karma</string>
     <string name="gpu_src_auto">OTOMATİK</string>

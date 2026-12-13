@@ -63,6 +63,8 @@
     <string name="lsfg_npu_unavailable">應用程式無法使用此裝置的 NPU</string>
     <string name="lsfg_npu_dll">此版本的 Lossless Scaling 不支援 NPU</string>
     <string name="lsfg_npu_failed">NPU 引擎未能啟動</string>
+    <string name="lsfg_flow_scale">光流比例 %1$d%%</string>
+    <string name="lsfg_flow_scale_hint">適用於所有遊戲。數值越高，偽影越少，GPU 用量越高</string>
     <string name="hud_fg_unsupported">%1$s：不支援</string>
     <string name="hud_fg_failed">%1$s：引擎故障</string>
     <string name="hud_fg_needs_lossless">%1$s：需要 Lossless Scaling</string>
@@ -2698,6 +2700,7 @@
     <string name="library_display_smaller">較小卡片</string>
     <string name="library_display_title">顯示標題</string>
     <string name="library_display_size">顯示大小</string>
+    <string name="library_display_ratings">顯示評分</string>
     <string name="stores_sort_last_played">最近遊玩</string>
     <string name="stores_sort_recently_installed">最近安裝</string>
     <string name="stores_sort_title_asc">標題 A–Z</string>
@@ -2705,6 +2708,8 @@
     <string name="stores_sort_size_desc">大小: 由大到小</string>
     <string name="stores_sort_size_asc">大小: 由小到大</string>
     <string name="stores_sort_release_date">發行日期</string>
+    <string name="stores_sort_metacritic">Metacritic 評分</string>
+    <string name="stores_sort_steam_rating">Steam 評價</string>
     <string name="stores_view_list">列表檢視</string>
     <string name="stores_view_cards">卡片檢視</string>
     <string name="stores_view_capsules">封面檢視</string>
@@ -2942,6 +2947,19 @@
     <string name="gpu_mode_pair_detail">選擇一組組合，同時設定兩個驅動程式</string>
     <string name="gpu_mode_mix">自由搭配</string>
     <string name="gpu_mode_mix_detail">分別選擇顯示驅動程式與運行環境驅動程式</string>
+    <string name="fex_builds_title">FEX 建置</string>
+    <string name="fex_mode_title">FEX 選擇方式</string>
+    <string name="fex_mode_auto_detail">最新建置，保持更新</string>
+    <string name="fex_mode_pair_detail">選擇一個建置，同時設定兩部分</string>
+    <string name="fex_mode_mix_detail">分別選擇 Linux 和 Windows</string>
+    <string name="fex_slot_linux">Linux FEX</string>
+    <string name="fex_slot_windows">Windows DLL</string>
+    <string name="fex_pair_title">選擇建置</string>
+    <string name="fex_mix_title">分別選擇</string>
+    <string name="fex_change_linux">更改 Linux FEX</string>
+    <string name="fex_change_windows">更改 Windows DLL</string>
+    <string name="fex_builds_group">建置</string>
+    <string name="fex_none_listed">尚未有建置。重新整理以搜尋。</string>
     <string name="gpu_mode_pair_short">配對</string>
     <string name="gpu_mode_mix_short">混合</string>
     <string name="gpu_src_auto">自動</string>

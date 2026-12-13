@@ -63,6 +63,8 @@
     <string name="lsfg_npu_unavailable">应用无法使用此设备的 NPU</string>
     <string name="lsfg_npu_dll">此版本的 Lossless Scaling 不支持 NPU</string>
     <string name="lsfg_npu_failed">NPU 引擎未能启动</string>
+    <string name="lsfg_flow_scale">光流比例 %1$d%%</string>
+    <string name="lsfg_flow_scale_hint">适用于所有游戏。数值越高，伪影越少，GPU 占用越高</string>
     <string name="hud_fg_unsupported">%1$s：不支持</string>
     <string name="hud_fg_failed">%1$s：引擎失败</string>
     <string name="hud_fg_needs_lossless">%1$s：需要 Lossless Scaling</string>
@@ -1032,6 +1034,19 @@
     <string name="gpu_mode_pair_detail">选择一个组合，同时设置两个驱动</string>
     <string name="gpu_mode_mix">自由搭配</string>
     <string name="gpu_mode_mix_detail">分别选择显示驱动与运行时驱动</string>
+    <string name="fex_builds_title">FEX 构建</string>
+    <string name="fex_mode_title">FEX 选择方式</string>
+    <string name="fex_mode_auto_detail">最新构建，保持更新</string>
+    <string name="fex_mode_pair_detail">选择一个构建，同时设置两部分</string>
+    <string name="fex_mode_mix_detail">分别选择 Linux 和 Windows</string>
+    <string name="fex_slot_linux">Linux FEX</string>
+    <string name="fex_slot_windows">Windows DLL</string>
+    <string name="fex_pair_title">选择构建</string>
+    <string name="fex_mix_title">分别选择</string>
+    <string name="fex_change_linux">更改 Linux FEX</string>
+    <string name="fex_change_windows">更改 Windows DLL</string>
+    <string name="fex_builds_group">构建</string>
+    <string name="fex_none_listed">尚无构建。刷新以查找。</string>
     <string name="gpu_mode_pair_short">配对</string>
     <string name="gpu_mode_mix_short">混合</string>
     <string name="gpu_src_auto">自动</string>
@@ -2778,6 +2793,7 @@
     <string name="library_display_smaller">较小卡片</string>
     <string name="library_display_title">显示标题</string>
     <string name="library_display_size">显示大小</string>
+    <string name="library_display_ratings">显示评分</string>
     <string name="stores_sort_last_played">最近游玩</string>
     <string name="stores_sort_recently_installed">最近安装</string>
     <string name="stores_sort_title_asc">标题 A–Z</string>
@@ -2785,6 +2801,8 @@
     <string name="stores_sort_size_desc">大小: 从大到小</string>
     <string name="stores_sort_size_asc">大小: 从小到大</string>
     <string name="stores_sort_release_date">发行日期</string>
+    <string name="stores_sort_metacritic">Metacritic 评分</string>
+    <string name="stores_sort_steam_rating">Steam 评价</string>
     <string name="stores_view_list">列表视图</string>
     <string name="stores_view_cards">卡片视图</string>
     <string name="stores_view_capsules">封面视图</string>

@@ -63,6 +63,8 @@
     <string name="lsfg_npu_unavailable">Apper kan ikke bruke NPU-en på denne enheten</string>
     <string name="lsfg_npu_dll">Denne versjonen av Lossless Scaling fungerer ikke med NPU-en</string>
     <string name="lsfg_npu_failed">NPU-motoren startet ikke</string>
+    <string name="lsfg_flow_scale">Flytskala %1$d%%</string>
+    <string name="lsfg_flow_scale_hint">Gjelder alle spill. Høyere gir færre artefakter og bruker mer GPU</string>
     <string name="hud_fg_unsupported">%1$s: ikke støttet</string>
     <string name="hud_fg_failed">%1$s: motoren feilet</string>
     <string name="hud_fg_needs_lossless">%1$s: krever Lossless Scaling</string>
@@ -2726,6 +2728,7 @@
     <string name="library_display_smaller">Mindre kort</string>
     <string name="library_display_title">Vis tittel</string>
     <string name="library_display_size">Vis størrelse</string>
+    <string name="library_display_ratings">Vis vurderinger</string>
     <string name="stores_sort_last_played">Nylig spilt</string>
     <string name="stores_sort_recently_installed">Nylig installert</string>
     <string name="stores_sort_title_asc">Tittel A–Å</string>
@@ -2733,6 +2736,8 @@
     <string name="stores_sort_size_desc">Størrelse: størst</string>
     <string name="stores_sort_size_asc">Størrelse: minst</string>
     <string name="stores_sort_release_date">Utgivelsesdato</string>
+    <string name="stores_sort_metacritic">Metacritic-poeng</string>
+    <string name="stores_sort_steam_rating">Steam-vurdering</string>
     <string name="stores_view_list">Listevisning</string>
     <string name="stores_view_cards">Kortvisning</string>
     <string name="stores_view_capsules">Omslagsvisning</string>
@@ -2972,6 +2977,19 @@
     <string name="gpu_mode_pair_detail">Velg et par; setter begge driverne</string>
     <string name="gpu_mode_mix">Fri blanding</string>
     <string name="gpu_mode_mix_detail">Velg bilde og kjøretidsmiljø hver for seg</string>
+    <string name="fex_builds_title">FEX-bygg</string>
+    <string name="fex_mode_title">Slik velges FEX</string>
+    <string name="fex_mode_auto_detail">Nyeste bygg, holdes oppdatert</string>
+    <string name="fex_mode_pair_detail">Velg ett bygg; det setter begge delene</string>
+    <string name="fex_mode_mix_detail">Velg Linux og Windows hver for seg</string>
+    <string name="fex_slot_linux">Linux-FEX</string>
+    <string name="fex_slot_windows">Windows-DLL-er</string>
+    <string name="fex_pair_title">Velg et bygg</string>
+    <string name="fex_mix_title">Velg hver del</string>
+    <string name="fex_change_linux">Endre Linux-FEX</string>
+    <string name="fex_change_windows">Endre Windows-DLL-er</string>
+    <string name="fex_builds_group">Bygg</string>
+    <string name="fex_none_listed">Ingen bygg ennå. Oppdater for å se etter dem.</string>
     <string name="gpu_mode_pair_short">Par</string>
     <string name="gpu_mode_mix_short">Blandet</string>
     <string name="gpu_src_auto">AUTO</string>

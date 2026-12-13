@@ -63,6 +63,8 @@
     <string name="lsfg_npu_unavailable">Οι εφαρμογές δεν μπορούν να χρησιμοποιήσουν την NPU αυτής της συσκευής</string>
     <string name="lsfg_npu_dll">Αυτή η έκδοση του Lossless Scaling δεν λειτουργεί με την NPU</string>
     <string name="lsfg_npu_failed">Η μηχανή της NPU δεν ξεκίνησε</string>
+    <string name="lsfg_flow_scale">Κλίμακα ροής %1$d%%</string>
+    <string name="lsfg_flow_scale_hint">Ισχύει για όλα τα παιχνίδια. Υψηλότερη τιμή δίνει λιγότερα σφάλματα εικόνας και χρησιμοποιεί περισσότερη GPU</string>
     <string name="hud_fg_unsupported">%1$s: μη υποστηριζόμενο</string>
     <string name="hud_fg_failed">%1$s: αποτυχία μηχανής</string>
     <string name="hud_fg_needs_lossless">%1$s: απαιτεί το Lossless Scaling</string>
@@ -2726,6 +2728,7 @@
     <string name="library_display_smaller">Μικρότερες κάρτες</string>
     <string name="library_display_title">Εμφάνιση τίτλου</string>
     <string name="library_display_size">Εμφάνιση μεγέθους</string>
+    <string name="library_display_ratings">Εμφάνιση βαθμολογιών</string>
     <string name="stores_sort_last_played">Παίχτηκαν πρόσφατα</string>
     <string name="stores_sort_recently_installed">Εγκαταστήθηκαν πρόσφατα</string>
     <string name="stores_sort_title_asc">Τίτλος Α–Ω</string>
@@ -2733,6 +2736,8 @@
     <string name="stores_sort_size_desc">Μέγεθος: μεγαλύτερο</string>
     <string name="stores_sort_size_asc">Μέγεθος: μικρότερο</string>
     <string name="stores_sort_release_date">Ημερομηνία κυκλοφορίας</string>
+    <string name="stores_sort_metacritic">Βαθμολογία Metacritic</string>
+    <string name="stores_sort_steam_rating">Βαθμολογία Steam</string>
     <string name="stores_view_list">Προβολή λίστας</string>
     <string name="stores_view_cards">Προβολή καρτών</string>
     <string name="stores_view_capsules">Προβολή εξωφύλλων</string>
@@ -2972,6 +2977,19 @@
     <string name="gpu_mode_pair_detail">Διάλεξε ζεύγος· ορίζει και τα δύο προγράμματα οδήγησης</string>
     <string name="gpu_mode_mix">Ελεύθερος συνδυασμός</string>
     <string name="gpu_mode_mix_detail">Διάλεξε εικόνα και περιβάλλον χωριστά</string>
+    <string name="fex_builds_title">Εκδόσεις FEX</string>
+    <string name="fex_mode_title">Πώς επιλέγεται το FEX</string>
+    <string name="fex_mode_auto_detail">Νεότερη έκδοση, πάντα ενημερωμένη</string>
+    <string name="fex_mode_pair_detail">Επιλέξτε μία έκδοση· ορίζει και τα δύο μέρη</string>
+    <string name="fex_mode_mix_detail">Επιλέξτε Linux και Windows ξεχωριστά</string>
+    <string name="fex_slot_linux">FEX για Linux</string>
+    <string name="fex_slot_windows">DLL για Windows</string>
+    <string name="fex_pair_title">Επιλέξτε έκδοση</string>
+    <string name="fex_mix_title">Επιλέξτε κάθε μέρος</string>
+    <string name="fex_change_linux">Αλλαγή FEX για Linux</string>
+    <string name="fex_change_windows">Αλλαγή DLL για Windows</string>
+    <string name="fex_builds_group">Εκδόσεις</string>
+    <string name="fex_none_listed">Δεν υπάρχουν ακόμη εκδόσεις. Ανανεώστε για αναζήτηση.</string>
     <string name="gpu_mode_pair_short">Ζεύγος</string>
     <string name="gpu_mode_mix_short">Μικτό</string>
     <string name="gpu_src_auto">ΑΥΤΟ</string>

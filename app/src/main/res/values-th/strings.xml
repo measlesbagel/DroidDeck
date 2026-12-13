@@ -63,6 +63,8 @@
     <string name="lsfg_npu_unavailable">แอปไม่สามารถใช้ NPU ของอุปกรณ์นี้ได้</string>
     <string name="lsfg_npu_dll">Lossless Scaling เวอร์ชันนี้ใช้กับ NPU ไม่ได้</string>
     <string name="lsfg_npu_failed">เอนจิน NPU ไม่เริ่มทำงาน</string>
+    <string name="lsfg_flow_scale">สเกลโฟลว์ %1$d%%</string>
+    <string name="lsfg_flow_scale_hint">ใช้กับทุกเกม ค่าที่สูงขึ้นแสดงสิ่งแปลกปลอมน้อยลงและใช้ GPU มากขึ้น</string>
     <string name="hud_fg_unsupported">%1$s: ไม่รองรับ</string>
     <string name="hud_fg_failed">%1$s: เอนจินล้มเหลว</string>
     <string name="hud_fg_needs_lossless">%1$s: ต้องใช้ Lossless Scaling</string>
@@ -2701,6 +2703,7 @@
     <string name="library_display_smaller">การ์ดเล็กลง</string>
     <string name="library_display_title">แสดงชื่อ</string>
     <string name="library_display_size">แสดงขนาด</string>
+    <string name="library_display_ratings">แสดงคะแนน</string>
     <string name="stores_sort_last_played">เล่นล่าสุด</string>
     <string name="stores_sort_recently_installed">เพิ่งติดตั้ง</string>
     <string name="stores_sort_title_asc">ชื่อ A–Z</string>
@@ -2708,6 +2711,8 @@
     <string name="stores_sort_size_desc">ขนาด: ใหญ่สุด</string>
     <string name="stores_sort_size_asc">ขนาด: เล็กสุด</string>
     <string name="stores_sort_release_date">วันวางจำหน่าย</string>
+    <string name="stores_sort_metacritic">คะแนน Metacritic</string>
+    <string name="stores_sort_steam_rating">คะแนน Steam</string>
     <string name="stores_view_list">มุมมองรายการ</string>
     <string name="stores_view_cards">มุมมองการ์ด</string>
     <string name="stores_view_capsules">มุมมองปก</string>
@@ -2945,6 +2950,19 @@
     <string name="gpu_mode_pair_detail">เลือกคู่ ตั้งค่าไดรเวอร์ทั้งสองพร้อมกัน</string>
     <string name="gpu_mode_mix">ผสมอิสระ</string>
     <string name="gpu_mode_mix_detail">เลือกจอและรันไทม์แยกกัน</string>
+    <string name="fex_builds_title">บิลด์ FEX</string>
+    <string name="fex_mode_title">วิธีเลือก FEX</string>
+    <string name="fex_mode_auto_detail">บิลด์ล่าสุด อัปเดตอยู่เสมอ</string>
+    <string name="fex_mode_pair_detail">เลือกหนึ่งบิลด์ ตั้งค่าทั้งสองส่วน</string>
+    <string name="fex_mode_mix_detail">เลือก Linux และ Windows แยกกัน</string>
+    <string name="fex_slot_linux">FEX ของ Linux</string>
+    <string name="fex_slot_windows">DLL ของ Windows</string>
+    <string name="fex_pair_title">เลือกบิลด์</string>
+    <string name="fex_mix_title">เลือกแต่ละส่วน</string>
+    <string name="fex_change_linux">เปลี่ยน FEX ของ Linux</string>
+    <string name="fex_change_windows">เปลี่ยน DLL ของ Windows</string>
+    <string name="fex_builds_group">บิลด์</string>
+    <string name="fex_none_listed">ยังไม่มีบิลด์ รีเฟรชเพื่อค้นหา</string>
     <string name="gpu_mode_pair_short">คู่</string>
     <string name="gpu_mode_mix_short">ผสม</string>
     <string name="gpu_src_auto">อัตโนมัติ</string>

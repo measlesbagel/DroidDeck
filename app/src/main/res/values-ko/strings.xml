@@ -63,6 +63,8 @@
     <string name="lsfg_npu_unavailable">앱에서 이 기기의 NPU를 사용할 수 없습니다</string>
     <string name="lsfg_npu_dll">이 버전의 Lossless Scaling은 NPU와 함께 작동하지 않습니다</string>
     <string name="lsfg_npu_failed">NPU 엔진이 시작되지 않았습니다</string>
+    <string name="lsfg_flow_scale">플로우 스케일 %1$d%%</string>
+    <string name="lsfg_flow_scale_hint">모든 게임에 적용됩니다. 높을수록 아티팩트가 줄고 GPU 사용량이 늘어납니다</string>
     <string name="hud_fg_unsupported">%1$s: 지원되지 않음</string>
     <string name="hud_fg_failed">%1$s: 엔진 실패</string>
     <string name="hud_fg_needs_lossless">%1$s: Lossless Scaling 필요</string>
@@ -2701,6 +2703,7 @@
     <string name="library_display_smaller">카드 작게</string>
     <string name="library_display_title">제목 표시</string>
     <string name="library_display_size">크기 표시</string>
+    <string name="library_display_ratings">평점 표시</string>
     <string name="stores_sort_last_played">최근 플레이</string>
     <string name="stores_sort_recently_installed">최근 설치</string>
     <string name="stores_sort_title_asc">제목 A–Z</string>
@@ -2708,6 +2711,8 @@
     <string name="stores_sort_size_desc">크기: 큰순</string>
     <string name="stores_sort_size_asc">크기: 작은순</string>
     <string name="stores_sort_release_date">출시일</string>
+    <string name="stores_sort_metacritic">Metacritic 점수</string>
+    <string name="stores_sort_steam_rating">Steam 평가</string>
     <string name="stores_view_list">목록 보기</string>
     <string name="stores_view_cards">카드 보기</string>
     <string name="stores_view_capsules">표지 보기</string>
@@ -2945,6 +2950,19 @@
     <string name="gpu_mode_pair_detail">조합 하나를 골라 두 드라이버를 함께 설정합니다</string>
     <string name="gpu_mode_mix">개별 선택</string>
     <string name="gpu_mode_mix_detail">디스플레이 드라이버와 런타임 드라이버를 따로 선택합니다</string>
+    <string name="fex_builds_title">FEX 빌드</string>
+    <string name="fex_mode_title">FEX 선택 방식</string>
+    <string name="fex_mode_auto_detail">최신 빌드, 항상 최신 유지</string>
+    <string name="fex_mode_pair_detail">빌드 하나를 선택하면 두 부분이 모두 설정됨</string>
+    <string name="fex_mode_mix_detail">Linux와 Windows를 따로 선택</string>
+    <string name="fex_slot_linux">Linux FEX</string>
+    <string name="fex_slot_windows">Windows DLL</string>
+    <string name="fex_pair_title">빌드 선택</string>
+    <string name="fex_mix_title">각 부분 선택</string>
+    <string name="fex_change_linux">Linux FEX 변경</string>
+    <string name="fex_change_windows">Windows DLL 변경</string>
+    <string name="fex_builds_group">빌드</string>
+    <string name="fex_none_listed">아직 빌드가 없습니다. 새로 고쳐 찾아보세요.</string>
     <string name="gpu_mode_pair_short">조합</string>
     <string name="gpu_mode_mix_short">개별</string>
     <string name="gpu_src_auto">자동</string>

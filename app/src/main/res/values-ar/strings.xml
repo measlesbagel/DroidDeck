@@ -63,6 +63,8 @@
     <string name="lsfg_npu_unavailable">لا يمكن للتطبيقات استخدام وحدة NPU في هذا الجهاز</string>
     <string name="lsfg_npu_dll">هذا الإصدار من Lossless Scaling لا يعمل مع وحدة NPU</string>
     <string name="lsfg_npu_failed">لم يبدأ محرك وحدة NPU</string>
+    <string name="lsfg_flow_scale">مقياس التدفق %1$d%%</string>
+    <string name="lsfg_flow_scale_hint">ينطبق على جميع الألعاب. القيمة الأعلى تعرض تشوهات أقل وتستهلك المزيد من وحدة معالجة الرسومات</string>
     <string name="hud_fg_unsupported">%1$s: غير مدعوم</string>
     <string name="hud_fg_failed">%1$s: فشل المحرك</string>
     <string name="hud_fg_needs_lossless">%1$s: يتطلب Lossless Scaling</string>
@@ -2830,6 +2832,7 @@
     <string name="library_display_smaller">بطاقات أصغر</string>
     <string name="library_display_title">إظهار العنوان</string>
     <string name="library_display_size">إظهار الحجم</string>
+    <string name="library_display_ratings">إظهار التقييمات</string>
     <string name="stores_sort_last_played">لُعب مؤخرًا</string>
     <string name="stores_sort_recently_installed">ثُبت مؤخرًا</string>
     <string name="stores_sort_title_asc">العنوان أ–ي</string>
@@ -2837,6 +2840,8 @@
     <string name="stores_sort_size_desc">الحجم: الأكبر</string>
     <string name="stores_sort_size_asc">الحجم: الأصغر</string>
     <string name="stores_sort_release_date">تاريخ الإصدار</string>
+    <string name="stores_sort_metacritic">تقييم Metacritic</string>
+    <string name="stores_sort_steam_rating">تقييم Steam</string>
     <string name="stores_view_list">عرض القائمة</string>
     <string name="stores_view_cards">عرض البطاقات</string>
     <string name="stores_view_capsules">عرض الأغلفة</string>
@@ -3084,6 +3089,19 @@
     <string name="gpu_mode_pair_detail">اختر زوجًا يضبط برنامجي التشغيل</string>
     <string name="gpu_mode_mix">خلط حر</string>
     <string name="gpu_mode_mix_detail">اختر الصورة وبيئة التشغيل بشكل منفصل</string>
+    <string name="fex_builds_title">إصدارات FEX</string>
+    <string name="fex_mode_title">كيف يُختار FEX</string>
+    <string name="fex_mode_auto_detail">أحدث إصدار، يبقى محدّثًا</string>
+    <string name="fex_mode_pair_detail">اختر إصدارًا واحدًا؛ يضبط الجزأين</string>
+    <string name="fex_mode_mix_detail">اختر Linux وWindows كلًا على حدة</string>
+    <string name="fex_slot_linux">FEX لـ Linux</string>
+    <string name="fex_slot_windows">مكتبات DLL لـ Windows</string>
+    <string name="fex_pair_title">اختر إصدارًا</string>
+    <string name="fex_mix_title">اختر كل جزء</string>
+    <string name="fex_change_linux">تغيير FEX لـ Linux</string>
+    <string name="fex_change_windows">تغيير مكتبات DLL لـ Windows</string>
+    <string name="fex_builds_group">الإصدارات</string>
+    <string name="fex_none_listed">لا توجد إصدارات بعد. حدّث للبحث عنها.</string>
     <string name="gpu_mode_pair_short">زوج</string>
     <string name="gpu_mode_mix_short">مختلط</string>
     <string name="gpu_src_auto">تلقائي</string>

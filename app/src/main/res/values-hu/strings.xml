@@ -63,6 +63,8 @@
     <string name="lsfg_npu_unavailable">Az alkalmazások nem használhatják az eszköz NPU-ját</string>
     <string name="lsfg_npu_dll">A Lossless Scaling ezen verziója nem működik az NPU-val</string>
     <string name="lsfg_npu_failed">Az NPU-motor nem indult el</string>
+    <string name="lsfg_flow_scale">Áramlási lépték %1$d%%</string>
+    <string name="lsfg_flow_scale_hint">Minden játékra érvényes. Magasabb értéknél kevesebb a műtermék, de nagyobb a GPU-terhelés</string>
     <string name="hud_fg_unsupported">%1$s: nem támogatott</string>
     <string name="hud_fg_failed">%1$s: a motor hibát jelzett</string>
     <string name="hud_fg_needs_lossless">%1$s: a Lossless Scaling szükséges</string>
@@ -2726,6 +2728,7 @@
     <string name="library_display_smaller">Kisebb kártyák</string>
     <string name="library_display_title">Cím megjelenítése</string>
     <string name="library_display_size">Méret megjelenítése</string>
+    <string name="library_display_ratings">Értékelések megjelenítése</string>
     <string name="stores_sort_last_played">Nemrég játszott</string>
     <string name="stores_sort_recently_installed">Nemrég telepített</string>
     <string name="stores_sort_title_asc">Cím A–Z</string>
@@ -2733,6 +2736,8 @@
     <string name="stores_sort_size_desc">Méret: legnagyobb</string>
     <string name="stores_sort_size_asc">Méret: legkisebb</string>
     <string name="stores_sort_release_date">Megjelenés dátuma</string>
+    <string name="stores_sort_metacritic">Metacritic-pontszám</string>
+    <string name="stores_sort_steam_rating">Steam-értékelés</string>
     <string name="stores_view_list">Listanézet</string>
     <string name="stores_view_cards">Kártyanézet</string>
     <string name="stores_view_capsules">Borítónézet</string>
@@ -2972,6 +2977,19 @@
     <string name="gpu_mode_pair_detail">Válassz párt; mindkét illesztőprogramot beállítja</string>
     <string name="gpu_mode_mix">Szabad kombinálás</string>
     <string name="gpu_mode_mix_detail">A képet és a futtatókörnyezetet külön válaszd</string>
+    <string name="fex_builds_title">FEX buildek</string>
+    <string name="fex_mode_title">Így választódik a FEX</string>
+    <string name="fex_mode_auto_detail">Legújabb build, mindig naprakész</string>
+    <string name="fex_mode_pair_detail">Válasszon egy buildet; mindkét részt beállítja</string>
+    <string name="fex_mode_mix_detail">Linux és Windows külön választása</string>
+    <string name="fex_slot_linux">Linux FEX</string>
+    <string name="fex_slot_windows">Windows DLL-ek</string>
+    <string name="fex_pair_title">Build választása</string>
+    <string name="fex_mix_title">Minden rész választása</string>
+    <string name="fex_change_linux">Linux FEX módosítása</string>
+    <string name="fex_change_windows">Windows DLL-ek módosítása</string>
+    <string name="fex_builds_group">Buildek</string>
+    <string name="fex_none_listed">Még nincsenek buildek. Frissítsen a kereséshez.</string>
     <string name="gpu_mode_pair_short">Pár</string>
     <string name="gpu_mode_mix_short">Vegyes</string>
     <string name="gpu_src_auto">AUTO</string>

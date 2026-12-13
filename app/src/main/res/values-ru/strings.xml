@@ -63,6 +63,8 @@
     <string name="lsfg_npu_unavailable">Приложения не могут использовать NPU этого устройства</string>
     <string name="lsfg_npu_dll">Эта версия Lossless Scaling не работает с NPU</string>
     <string name="lsfg_npu_failed">Движок NPU не запустился</string>
+    <string name="lsfg_flow_scale">Масштаб потока %1$d%%</string>
+    <string name="lsfg_flow_scale_hint">Действует для всех игр. Чем выше, тем меньше артефактов и больше нагрузка на GPU</string>
     <string name="hud_fg_unsupported">%1$s: не поддерживается</string>
     <string name="hud_fg_failed">%1$s: сбой движка</string>
     <string name="hud_fg_needs_lossless">%1$s: требуется Lossless Scaling</string>
@@ -2779,6 +2781,7 @@
     <string name="library_display_smaller">Мелкие карточки</string>
     <string name="library_display_title">Показывать название</string>
     <string name="library_display_size">Показывать размер</string>
+    <string name="library_display_ratings">Показывать оценки</string>
     <string name="stores_sort_last_played">Недавно запущенные</string>
     <string name="stores_sort_recently_installed">Недавно установленные</string>
     <string name="stores_sort_title_asc">Название А–Я</string>
@@ -2786,6 +2789,8 @@
     <string name="stores_sort_size_desc">Размер: по убыванию</string>
     <string name="stores_sort_size_asc">Размер: по возрастанию</string>
     <string name="stores_sort_release_date">Дата выхода</string>
+    <string name="stores_sort_metacritic">Оценка Metacritic</string>
+    <string name="stores_sort_steam_rating">Рейтинг в Steam</string>
     <string name="stores_view_list">Вид списком</string>
     <string name="stores_view_cards">Вид карточками</string>
     <string name="stores_view_capsules">Вид обложек</string>
@@ -3026,6 +3031,19 @@
     <string name="gpu_mode_pair_detail">Выберите пару; задаёт оба драйвера</string>
     <string name="gpu_mode_mix">Собрать вручную</string>
     <string name="gpu_mode_mix_detail">Выберите дисплейный драйвер и драйвер среды выполнения отдельно</string>
+    <string name="fex_builds_title">Сборки FEX</string>
+    <string name="fex_mode_title">Как выбирается FEX</string>
+    <string name="fex_mode_auto_detail">Новейшая сборка, всегда актуальна</string>
+    <string name="fex_mode_pair_detail">Выберите одну сборку; она задаёт обе части</string>
+    <string name="fex_mode_mix_detail">Выбор Linux и Windows по отдельности</string>
+    <string name="fex_slot_linux">FEX для Linux</string>
+    <string name="fex_slot_windows">DLL для Windows</string>
+    <string name="fex_pair_title">Выберите сборку</string>
+    <string name="fex_mix_title">Выберите каждую часть</string>
+    <string name="fex_change_linux">Сменить FEX для Linux</string>
+    <string name="fex_change_windows">Сменить DLL для Windows</string>
+    <string name="fex_builds_group">Сборки</string>
+    <string name="fex_none_listed">Сборок пока нет. Обновите, чтобы найти их.</string>
     <string name="gpu_mode_pair_short">Пара</string>
     <string name="gpu_mode_mix_short">Вручную</string>
     <string name="gpu_src_auto">АВТО</string>

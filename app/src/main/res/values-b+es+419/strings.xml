@@ -63,6 +63,8 @@
     <string name="lsfg_npu_unavailable">Las apps no pueden usar la NPU de este dispositivo</string>
     <string name="lsfg_npu_dll">Esta versión de Lossless Scaling no funciona con la NPU</string>
     <string name="lsfg_npu_failed">El motor de la NPU no se inició</string>
+    <string name="lsfg_flow_scale">Escala de flujo %1$d%%</string>
+    <string name="lsfg_flow_scale_hint">Se aplica a todos los juegos. Un valor más alto muestra menos artefactos y usa más GPU</string>
     <string name="hud_fg_unsupported">%1$s: no compatible</string>
     <string name="hud_fg_failed">%1$s: falló el motor</string>
     <string name="hud_fg_needs_lossless">%1$s: requiere Lossless Scaling</string>
@@ -2788,6 +2790,7 @@
     <string name="library_display_smaller">Tarjetas más pequeñas</string>
     <string name="library_display_title">Mostrar título</string>
     <string name="library_display_size">Mostrar tamaño</string>
+    <string name="library_display_ratings">Mostrar calificaciones</string>
     <string name="stores_sort_last_played">Jugados recientemente</string>
     <string name="stores_sort_recently_installed">Instalados recientemente</string>
     <string name="stores_sort_title_asc">Título A–Z</string>
@@ -2795,6 +2798,8 @@
     <string name="stores_sort_size_desc">Tamaño: mayor</string>
     <string name="stores_sort_size_asc">Tamaño: menor</string>
     <string name="stores_sort_release_date">Fecha de lanzamiento</string>
+    <string name="stores_sort_metacritic">Puntuación de Metacritic</string>
+    <string name="stores_sort_steam_rating">Calificación de Steam</string>
     <string name="stores_view_list">Vista de lista</string>
     <string name="stores_view_cards">Vista de tarjetas</string>
     <string name="stores_view_capsules">Vista de portadas</string>
@@ -3044,6 +3049,19 @@
     <string name="gpu_mode_pair_detail">Elige una pareja; define ambos controladores</string>
     <string name="gpu_mode_mix">Combinar libremente</string>
     <string name="gpu_mode_mix_detail">Elige pantalla y runtime por separado</string>
+    <string name="fex_builds_title">Compilaciones de FEX</string>
+    <string name="fex_mode_title">Cómo se elige FEX</string>
+    <string name="fex_mode_auto_detail">Compilación más nueva, siempre al día</string>
+    <string name="fex_mode_pair_detail">Elige una compilación; define ambas partes</string>
+    <string name="fex_mode_mix_detail">Elige Linux y Windows por separado</string>
+    <string name="fex_slot_linux">FEX de Linux</string>
+    <string name="fex_slot_windows">DLL de Windows</string>
+    <string name="fex_pair_title">Elige una compilación</string>
+    <string name="fex_mix_title">Elige cada parte</string>
+    <string name="fex_change_linux">Cambiar FEX de Linux</string>
+    <string name="fex_change_windows">Cambiar DLL de Windows</string>
+    <string name="fex_builds_group">Compilaciones</string>
+    <string name="fex_none_listed">Aún no hay compilaciones. Actualiza para buscarlas.</string>
     <string name="gpu_mode_pair_short">Pareja</string>
     <string name="gpu_mode_mix_short">Mixto</string>
     <string name="gpu_src_auto">AUTO</string>
