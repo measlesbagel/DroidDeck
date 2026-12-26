@@ -725,6 +725,8 @@ class SessionActivity : ComponentActivity(), SurfaceHolder.Callback, com.droidde
 
     private var otherAppReclaimedAt = 0L
     private var otherAppBackedOff = false
+    private var otherAppLeftAt = 0L
+    private var otherAppTimesLeft = 0
 
     /**
      * An app on the other display (Cocoon, a browser) took the focus with a touch there. Until the session has it back
@@ -732,7 +734,8 @@ class SessionActivity : ComponentActivity(), SurfaceHolder.Callback, com.droidde
      * So it takes the focus back after a few seconds; touches on that app keep working, as each one moves the focus
      * there again. A touch within [OTHER_APP_BACKOFF_MS] of taking it back means the app is in use (a keyboard
      * open there closes when the focus leaves), so then it keeps the focus until the session is next in front or
-     * memory stalls.
+     * memory stalls. Where apps cannot read memory stalls, it is taken back after 20 s, then 40 s, then
+     * every 80 s while that screen stays in use.
      */
     private fun otherAppTookFocus() {
         uiHandler.removeCallbacks(otherAppReclaim)
@@ -744,11 +747,24 @@ class SessionActivity : ComponentActivity(), SurfaceHolder.Callback, com.droidde
         if (now - otherDisplayTouchedAt < FOCUS_RECLAIM_WINDOW_MS) return
         if (now - otherAppReclaimedAt < OTHER_APP_BACKOFF_MS) {
             Log.i(TAG, "the app on the other display was touched again; leaving it the focus")
-            otherAppBackedOff = true
-            uiHandler.postDelayed(otherAppReclaim, OTHER_APP_STALL_CHECK_MS)
+            leaveOtherAppFocus()
             return
         }
+        otherAppTimesLeft = 0
         uiHandler.postDelayed(otherAppReclaim, OTHER_APP_RECLAIM_MS)
+    }
+
+    private fun leaveOtherAppFocus() {
+        uiHandler.removeCallbacks(otherAppReclaim)
+        otherAppBackedOff = true
+        otherAppLeftAt = SystemClock.uptimeMillis()
+        otherAppTimesLeft++
+        uiHandler.postDelayed(otherAppReclaim, OTHER_APP_STALL_CHECK_MS)
+    }
+
+    private val menuAppFocus = Runnable {
+        if (topResumed || otherAppBackedOff) return@Runnable
+        if (secondScreenPresentation?.isShowing == true) pageTouched() else leaveOtherAppFocus()
     }
 
     private val otherAppReclaim: Runnable = Runnable {
@@ -759,11 +775,17 @@ class SessionActivity : ComponentActivity(), SurfaceHolder.Callback, com.droidde
         if (secondScreenPresentation?.isShowing == true) return@Runnable
         if (otherAppBackedOff) {
             if (com.droiddeck.launcher.input.DualScreen.sessionDisplay(this, displayManager, shownOnDisplayId) == null) return@Runnable
-            takeTopBack()
-            uiHandler.postDelayed(otherAppReclaim, OTHER_APP_STALL_CHECK_MS)
-            return@Runnable
+            val leftFor = SystemClock.uptimeMillis() - otherAppLeftAt
+            if (!com.droiddeck.launcher.session.SessionVisibilityPolicy.leftFocusTakeBackDue(
+                    leftFor, otherAppTimesLeft, com.droiddeck.launcher.core.MemoryStall.readable)) {
+                takeTopBack()
+                uiHandler.postDelayed(otherAppReclaim, OTHER_APP_STALL_CHECK_MS)
+                return@Runnable
+            }
+            otherAppBackedOff = false
         }
-        Log.i(TAG, "an app on the other display has held the focus for ${OTHER_APP_RECLAIM_MS / 1000} s; taking it back")
+        val heldMs = SystemClock.uptimeMillis() - topLostAt
+        Log.i(TAG, "an app on the other display has held the focus for ${heldMs / 1000} s; taking it back")
         otherAppReclaimedAt = SystemClock.uptimeMillis()
         com.droiddeck.launcher.ui.DualScreenPanel.moveTaskToFront(this, taskId)
     }
@@ -772,6 +794,7 @@ class SessionActivity : ComponentActivity(), SurfaceHolder.Callback, com.droidde
     private fun cancelFocusReclaim() {
         uiHandler.removeCallbacks(focusReclaim)
         uiHandler.removeCallbacks(otherAppReclaim)
+        uiHandler.removeCallbacks(menuAppFocus)
         menuTouchedElsewhere = false
         dockedMenuClosedAt = 0L
     }
@@ -1944,8 +1967,10 @@ class SessionActivity : ComponentActivity(), SurfaceHolder.Callback, com.droidde
         val reclaimedBefore = otherAppReclaimedAt
         otherAppReclaimedAt = SystemClock.uptimeMillis()
         menuAppLaunchedAt = otherAppReclaimedAt
+        otherAppTimesLeft = 0
         try {
             HomeApp.launch(this, app, displayId)
+            if (displayId != null && displayId != Display.DEFAULT_DISPLAY) uiHandler.postDelayed(menuAppFocus, OTHER_APP_RECLAIM_MS)
         } catch (_: Exception) {
             otherAppReclaimedAt = reclaimedBefore
             menuAppLaunchedAt = 0L
@@ -8036,10 +8061,12 @@ class SessionActivity : ComponentActivity(), SurfaceHolder.Callback, com.droidde
         if (!isTopResumedActivity) otherAppTookFocus()
         else {
             uiHandler.removeCallbacks(otherAppReclaim)
+            uiHandler.removeCallbacks(menuAppFocus)
             // Back in front after leaving an app its focus: the next touch there starts a fresh wait.
             if (otherAppBackedOff) {
                 otherAppBackedOff = false
                 otherAppReclaimedAt = 0L
+                otherAppTimesLeft = 0
             }
         }
         updateKeepTop()
