@@ -1603,6 +1603,8 @@
     <string name="proton_remove_body">Spel som är inställda på den här versionen måste bytas till en annan Proton.</string>
     <string name="proton_install_now">Installera nu</string>
     <string name="proton_cancel_queued">Avbryt kön</string>
+    <string name="proton_auto_updates_title">Automatiska Proton-uppdateringar</string>
+    <string name="proton_auto_updates_hint">Nya versioner hämtas och installeras i bakgrunden. Stäng av för att uppdatera manuellt.</string>
     <string name="pckb_android">Android-tangentbord</string>
     <string name="pckb_hide">Dölj  ✕</string>
     <string name="pckb_size">Storlek på skärmen</string>

@@ -11,6 +11,7 @@ import com.droiddeck.launcher.runtime.NativeGuest
 import com.droiddeck.launcher.session.ExperimentalProtons
 import com.droiddeck.launcher.session.Onboarding
 import com.droiddeck.launcher.session.ProtonExtras
+import com.droiddeck.launcher.session.SessionPrefs
 import com.droiddeck.launcher.session.SessionSnapshots
 import com.droiddeck.launcher.session.SessionState
 import com.droiddeck.launcher.session.SessionPhase
@@ -94,6 +95,50 @@ class ProtonMenuAutoTest {
         ProtonMenu.tidyLeft = emptySet()
         LaunchOrigin.take()
         LaunchOrigin.flooding = null
+    }
+
+    private val own get() = ProtonExtras.tools.first { it.id == ProtonExtras.OWN }
+
+    @Test
+    fun switchedOffNothingUpdatesByItselfButInstallingByHandStillWorks() {
+        assertTrue(SessionPrefs.protonAutoUpdates(activity))
+        install("${own.prefix}-11-11")
+        val installs = java.util.concurrent.LinkedBlockingQueue<String>()
+        menu.installer = { tool, _, _ -> installs.add(tool.id); null }
+        SessionPrefs.setProtonAutoUpdates(activity, false)
+        menu.ensureAutoUpdates()
+        assertNull(menu.protonBusyId)
+        menu.installProton(own.id)
+        waitUntil { menu.protonBusyId == null }
+        assertEquals(listOf(own.id), installs.toList())
+    }
+
+    @Test
+    fun switchedOffTheFirstProtonIsStillInstalled() {
+        SessionPrefs.setProtonAutoUpdates(activity, false)
+        menu.ensureAutoUpdates()
+        waitUntil { menu.protonBusyId == null && ProtonExtras.ownProtonInstalled(activity) }
+    }
+
+    @Test
+    fun aStoppedUpdateStaysStoppedUntilItIsStartedByHand() {
+        install("${own.prefix}-11-11")
+        val runs = AtomicInteger()
+        menu.installer = { _, cancelled, _ ->
+            if (runs.incrementAndGet() == 1) {
+                while (!cancelled.asBoolean) Thread.sleep(10)
+                activity.getString(R.string.pextra_interrupted)
+            } else null
+        }
+        menu.ensureAutoUpdates()
+        waitUntil { runs.get() == 1 }
+        menu.stopProton(own.id)
+        waitUntil { menu.protonBusyId == null }
+        assertNull(menu.protonProblem)
+        menu.ensureAutoUpdates(System.currentTimeMillis() + 24 * 60 * 60 * 1000)
+        assertNull(menu.protonBusyId)
+        menu.installProton(own.id)
+        waitUntil { menu.protonBusyId == null && runs.get() == 2 }
     }
 
     private fun install(name: String): File = File(root, "root/.local/share/Steam/compatibilitytools.d/$name").apply {

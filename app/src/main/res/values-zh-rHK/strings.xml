@@ -1590,6 +1590,8 @@
     <string name="proton_remove_body">設為使用此版本的遊戲須改用其他 Proton。</string>
     <string name="proton_install_now">立即安裝</string>
     <string name="proton_cancel_queued">取消排隊</string>
+    <string name="proton_auto_updates_title">自動更新 Proton</string>
+    <string name="proton_auto_updates_hint">新版本會在背景下載及安裝。關閉後可手動更新。</string>
     <string name="pckb_android">Android 鍵盤</string>
     <string name="pckb_hide">隱藏 ✕</string>
     <string name="pckb_size">畫面佔比</string>

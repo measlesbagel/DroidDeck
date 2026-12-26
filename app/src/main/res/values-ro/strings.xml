@@ -1612,6 +1612,8 @@
     <string name="proton_remove_body">Jocurile setate pe această versiune trebuie comutate pe alt Proton.</string>
     <string name="proton_install_now">Instalează acum</string>
     <string name="proton_cancel_queued">Anulează cererea în așteptare</string>
+    <string name="proton_auto_updates_title">Actualizări automate Proton</string>
+    <string name="proton_auto_updates_hint">Versiunile noi se descarcă și se instalează în fundal. Dezactivați pentru a actualiza manual.</string>
     <string name="pckb_android">Tastatura Android</string>
     <string name="pckb_hide">Ascunde  ✕</string>
     <string name="pckb_size">Dimensiune pe ecran</string>

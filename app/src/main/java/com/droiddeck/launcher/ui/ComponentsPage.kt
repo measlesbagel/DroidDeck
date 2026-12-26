@@ -640,6 +640,7 @@ fun ComponentsPage(
                         progress = if (protons.busyId == row.id) protons.percent else null,
                         stage = if (protons.busyId == row.id) protons.stage else null,
                         enabled = idle,
+                        onStop = if (protons.busyId == row.id && protons.stoppable) ({ protonActions.onStop(row.id) }) else null,
                         onCancel = if (row.queued && protons.busyId == null && !protons.sessionRunning) ({ protonActions.onCancel(row.id) }) else null,
                         action = if (row.update != null) stringResource(R.string.common_update) else null,
                     ) { protonActions.onInstall(row.id) }
@@ -1695,7 +1696,7 @@ internal fun DeleteButton(name: String, modifier: Modifier = Modifier, enabled: 
 private fun GetLine(
     name: String, detail: String, progress: Int?, enabled: Boolean,
     badge: String? = null, stage: String? = null, onCancel: (() -> Unit)? = null, action: String? = null,
-    channel: (@Composable () -> Unit)? = null, onGet: () -> Unit,
+    channel: (@Composable () -> Unit)? = null, onStop: (() -> Unit)? = null, onGet: () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
     val pal = LocalPalette.current
@@ -1707,8 +1708,10 @@ private fun GetLine(
             Text(name, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = colors.onBackground, maxLines = 2, overflow = TextOverflow.Ellipsis)
             DetailLine(stage ?: detail, badge)
         }
-        if (progress != null) ProgressBit(progress)
-        else {
+        if (progress != null) {
+            if (onStop != null) FocusText(stringResource(R.string.agent_stop), pal.signal, onClick = onStop)
+            ProgressBit(progress)
+        } else {
             if (onCancel != null) FocusText(stringResource(R.string.proton_cancel_queued), pal.signal, onClick = onCancel)
             channel?.invoke()
             SmallButton(action ?: stringResource(R.string.comp_get), enabled = enabled, accent = true, onClick = onGet)
@@ -1841,10 +1844,12 @@ class ProtonsState(
     val sessionRunning: Boolean = false,
     val experimental: List<String> = emptyList(),
     val experimentalReleases: List<ExperimentalProtons.Release> = emptyList(),
+    val stoppable: Boolean = false,
 )
 
 class ProtonsActions(
     val onInstall: (String) -> Unit = {},
+    val onStop: (String) -> Unit = {},
     val onCancel: (String) -> Unit = {},
     val onRemove: (String, String) -> Unit = { _, _ -> },
     val onRemoveOlder: (String) -> Unit = {},

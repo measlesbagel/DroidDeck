@@ -1595,6 +1595,8 @@
     <string name="proton_remove_body">Bu sürüme ayarlı oyunlar başka bir Proton sürümüne geçirilmelidir.</string>
     <string name="proton_install_now">Şimdi yükle</string>
     <string name="proton_cancel_queued">Sıradakini iptal et</string>
+    <string name="proton_auto_updates_title">Otomatik Proton güncellemeleri</string>
+    <string name="proton_auto_updates_hint">Yeni sürümler arka planda indirilip kurulur. Elle güncellemek için kapatın.</string>
     <string name="pckb_android">Android klavyesi</string>
     <string name="pckb_hide">Gizle  ✕</string>
     <string name="pckb_size">Ekrandaki boyut</string>

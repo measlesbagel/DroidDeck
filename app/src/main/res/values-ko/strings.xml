@@ -1595,6 +1595,8 @@
     <string name="proton_remove_body">이 버전으로 설정된 게임은 다른 Proton으로 전환해야 합니다.</string>
     <string name="proton_install_now">지금 설치</string>
     <string name="proton_cancel_queued">대기 취소</string>
+    <string name="proton_auto_updates_title">Proton 자동 업데이트</string>
+    <string name="proton_auto_updates_hint">새 빌드를 백그라운드에서 다운로드하고 설치합니다. 직접 업데이트하려면 끄세요.</string>
     <string name="pckb_android">Android 키보드</string>
     <string name="pckb_hide">숨기기 ✕</string>
     <string name="pckb_size">화면상 크기</string>

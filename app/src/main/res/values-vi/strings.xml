@@ -1595,6 +1595,8 @@
     <string name="proton_remove_body">Game đang đặt dùng phiên bản này phải chuyển sang một Proton khác.</string>
     <string name="proton_install_now">Cài ngay</string>
     <string name="proton_cancel_queued">Hủy hàng chờ</string>
+    <string name="proton_auto_updates_title">Tự động cập nhật Proton</string>
+    <string name="proton_auto_updates_hint">Bản mới được tải xuống và cài đặt trong nền. Tắt để cập nhật thủ công.</string>
     <string name="pckb_android">Bàn phím Android</string>
     <string name="pckb_hide">Ẩn  ✕</string>
     <string name="pckb_size">Kích thước trên màn hình</string>

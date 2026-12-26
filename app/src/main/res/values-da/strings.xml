@@ -1603,6 +1603,8 @@
     <string name="proton_remove_body">Spil, der er sat til denne version, skal skiftes til en anden Proton.</string>
     <string name="proton_install_now">Installer nu</string>
     <string name="proton_cancel_queued">Annuller afventende</string>
+    <string name="proton_auto_updates_title">Automatiske Proton-opdateringer</string>
+    <string name="proton_auto_updates_hint">Nye versioner hentes og installeres i baggrunden. Slå fra for at opdatere manuelt.</string>
     <string name="pckb_android">Android-tastatur</string>
     <string name="pckb_hide">Skjul  ✕</string>
     <string name="pckb_size">Størrelse på skærmen</string>

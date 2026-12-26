@@ -1621,6 +1621,8 @@
     <string name="proton_remove_body">Для ігор, налаштованих на цю версію, доведеться вибрати інший Proton.</string>
     <string name="proton_install_now">Встановити зараз</string>
     <string name="proton_cancel_queued">Прибрати з черги</string>
+    <string name="proton_auto_updates_title">Автоматичні оновлення Proton</string>
+    <string name="proton_auto_updates_hint">Нові збірки завантажуються та встановлюються у фоні. Вимкніть, щоб оновлювати вручну.</string>
     <string name="pckb_android">Клавіатура Android</string>
     <string name="pckb_hide">Сховати  ✕</string>
     <string name="pckb_size">Розмір на екрані</string>

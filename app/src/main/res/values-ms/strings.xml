@@ -1595,6 +1595,8 @@
     <string name="proton_remove_body">Permainan yang ditetapkan ke versi ini perlu ditukar ke Proton lain.</string>
     <string name="proton_install_now">Pasang sekarang</string>
     <string name="proton_cancel_queued">Batalkan yang tertangguh</string>
+    <string name="proton_auto_updates_title">Kemas kini Proton automatik</string>
+    <string name="proton_auto_updates_hint">Binaan baharu dimuat turun dan dipasang di latar belakang. Matikan untuk mengemas kini secara manual.</string>
     <string name="pckb_android">Papan kekunci Android</string>
     <string name="pckb_hide">Sembunyi  ✕</string>
     <string name="pckb_size">Saiz pada skrin</string>

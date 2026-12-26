@@ -1611,6 +1611,8 @@
     <string name="proton_remove_body">Les jeux configurés sur cette version devront passer à un autre Proton.</string>
     <string name="proton_install_now">Installer maintenant</string>
     <string name="proton_cancel_queued">Annuler la file d\'attente</string>
+    <string name="proton_auto_updates_title">Mises à jour automatiques de Proton</string>
+    <string name="proton_auto_updates_hint">Les nouvelles versions sont téléchargées et installées en arrière-plan. Désactivez pour mettre à jour manuellement.</string>
     <string name="pckb_android">Clavier Android</string>
     <string name="pckb_hide">Masquer ✕</string>
     <string name="pckb_size">Taille à l\'écran</string>

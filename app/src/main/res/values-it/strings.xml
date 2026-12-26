@@ -1603,6 +1603,8 @@
     <string name="proton_remove_body">I giochi impostati su questa versione devono passare a un altro Proton.</string>
     <string name="proton_install_now">Installa ora</string>
     <string name="proton_cancel_queued">Togli dalla coda</string>
+    <string name="proton_auto_updates_title">Aggiornamenti automatici di Proton</string>
+    <string name="proton_auto_updates_hint">Le nuove versioni vengono scaricate e installate in background. Disattiva per aggiornare manualmente.</string>
     <string name="pckb_android">Tastiera Android</string>
     <string name="pckb_hide">Nascondi  ✕</string>
     <string name="pckb_size">Dimensioni sullo schermo</string>

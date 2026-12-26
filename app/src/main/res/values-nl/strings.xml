@@ -1603,6 +1603,8 @@
     <string name="proton_remove_body">Games die op deze versie zijn ingesteld, moeten naar een andere Proton worden overgezet.</string>
     <string name="proton_install_now">Nu installeren</string>
     <string name="proton_cancel_queued">Wachtrij annuleren</string>
+    <string name="proton_auto_updates_title">Automatische Proton-updates</string>
+    <string name="proton_auto_updates_hint">Nieuwe versies worden op de achtergrond gedownload en geïnstalleerd. Zet uit om handmatig bij te werken.</string>
     <string name="pckb_android">Android-toetsenbord</string>
     <string name="pckb_hide">Verbergen  ✕</string>
     <string name="pckb_size">Grootte op scherm</string>
